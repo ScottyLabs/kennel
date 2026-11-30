@@ -16,7 +16,6 @@ let
       splitString "," (config.services.postgresql.settings.unix_socket_directories or "/run/postgresql")
     )
   );
-  valkeySocket = config.services.redis.servers.kennel.unixSocket;
   garageAdminEndpoint = "http://localhost:${last (splitString ":" config.services.garage.settings.admin.api_bind_addr)}";
 in
 {
@@ -138,9 +137,8 @@ in
           type = types.bool;
           default = false;
           description = ''
-            Whether to enable Valkey resource provisioning. Kennel runs
-            `services.redis.servers.kennel` and allocates a DB number per
-            deployment from it.
+            Whether to enable Valkey resource provisioning. Kennel starts a
+            Valkey server for each deployed service that declares it.
           '';
         };
       };
@@ -243,21 +241,13 @@ in
     ];
 
     users = {
-      users.${cfg.user} = mkMerge [
-        (mkIf (cfg.user == "kennel") {
-          isSystemUser = true;
-          inherit (cfg) group;
-          description = "Kennel service user";
-        })
-        (mkIf cfg.resources.valkey.enable { extraGroups = [ "redis-kennel" ]; })
-      ];
+      users.${cfg.user} = mkIf (cfg.user == "kennel") {
+        isSystemUser = true;
+        inherit (cfg) group;
+        description = "Kennel service user";
+      };
 
       groups.${cfg.group} = mkIf (cfg.group == "kennel") { };
-    };
-
-    services.redis = mkIf cfg.resources.valkey.enable {
-      package = mkDefault pkgs.valkey;
-      servers.kennel.enable = true;
     };
 
     security.polkit.enable = true;
@@ -282,16 +272,14 @@ in
           "network.target"
           "caddy.service"
         ]
-        ++ optional cfg.resources.postgres.enable "postgresql.service"
-        ++ optional cfg.resources.valkey.enable "redis-kennel.service";
+        ++ optional cfg.resources.postgres.enable "postgresql.service";
         wants = [ "caddy.service" ];
         wantedBy = [ "multi-user.target" ];
 
         path = [
           cfg.nixPackage
         ]
-        ++ optional cfg.resources.postgres.enable config.services.postgresql.package
-        ++ optional cfg.resources.valkey.enable pkgs.valkey;
+        ++ optional cfg.resources.postgres.enable config.services.postgresql.package;
 
         environment = {
           HOME = "/var/lib/kennel";
@@ -308,7 +296,7 @@ in
           POSTGRES_SOCKET_DIR = postgresSocketDir;
         }
         // optionalAttrs cfg.resources.valkey.enable {
-          VALKEY_SOCKET_PATH = valkeySocket;
+          VALKEY_SERVER = getExe' pkgs.valkey "valkey-server";
         }
         // optionalAttrs cfg.resources.garage.enable {
           GARAGE_ADMIN_ENDPOINT = garageAdminEndpoint;
@@ -344,8 +332,7 @@ in
             "/run/kennel"
             "/nix/var/nix/gcroots/kennel"
           ]
-          ++ optional cfg.resources.postgres.enable postgresSocketDir
-          ++ optional cfg.resources.valkey.enable (dirOf valkeySocket);
+          ++ optional cfg.resources.postgres.enable postgresSocketDir;
 
           Delegate = "yes";
 
@@ -359,7 +346,8 @@ in
         "d /nix/var/nix/gcroots/kennel 0755 ${cfg.user} ${cfg.group} -"
         "d /var/lib/kennel/logs 0755 ${cfg.user} ${cfg.group} -"
         "d /run/kennel 0755 ${cfg.user} ${cfg.group} -"
-      ];
+      ]
+      ++ optional cfg.resources.valkey.enable "d /var/lib/kennel/valkey-archive 0700 ${cfg.user} ${cfg.group} -";
     };
 
     services.caddy = {

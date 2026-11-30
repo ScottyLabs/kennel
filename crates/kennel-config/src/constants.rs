@@ -11,8 +11,9 @@ pub const DEFAULT_DB_PATH: &str = "/var/lib/kennel/kennel.db";
 pub const SITES_BASE_DIR: &str = "/var/lib/kennel/sites";
 pub const GC_ROOTS_DIR: &str = "/nix/var/nix/gcroots/kennel";
 pub const LOGS_DIR: &str = "/var/lib/kennel/logs";
-pub const VALKEY_BACKUP_DIR: &str = "/var/lib/kennel/valkey-backups";
-pub const VALKEY_BACKUP_KEEP: usize = 20;
+pub const VALKEY_STATE_DIR: &str = "kennel-valkey";
+pub const VALKEY_ARCHIVE_DIR: &str = "/var/lib/kennel/valkey-archive";
+pub const VALKEY_ARCHIVE_RETENTION_DAYS: u64 = 30;
 pub const SQLITE_STATE_DIR: &str = "kennel-sqlite";
 pub const SQLITE_DB_FILE: &str = "data.db";
 

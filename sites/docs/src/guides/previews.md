@@ -20,7 +20,7 @@ Each PR deployment gets, for every resource the project enables:
 
 - Its own PostgreSQL database (`kennel_{project}_{branch}`)
 - Its own SQLite file per service
-- Its own Valkey DB number
+- Its own Valkey server per service
 - Its own Garage S3 bucket and API key
 
 Connection strings are injected as environment variables. Your application code does not need to know whether it is running in production or a PR preview.

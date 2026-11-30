@@ -181,9 +181,9 @@ fn build_providers() -> Vec<kennel_provision::Provider> {
         ));
     }
 
-    if let Ok(socket_path) = std::env::var("VALKEY_SOCKET_PATH") {
+    if let Ok(server) = std::env::var("VALKEY_SERVER") {
         providers.push(kennel_provision::Provider::Valkey(
-            kennel_provision::valkey::ValkeyProvider::new(socket_path),
+            kennel_provision::valkey::ValkeyProvider::new(server),
         ));
     }
 

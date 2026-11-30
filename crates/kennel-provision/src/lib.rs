@@ -27,6 +27,30 @@ pub trait ResourceProvider {
     async fn reconcile(&self, active: &[ResourceRequest]) -> anyhow::Result<()>;
 }
 
+async fn run_as_root(description: &str, command: &[&str]) -> anyhow::Result<()> {
+    let out = tokio::process::Command::new("systemd-run")
+        .args([
+            "--quiet",
+            "--wait",
+            "--collect",
+            "--no-ask-password",
+            "--service-type=oneshot",
+        ])
+        .arg(format!("--description={description}"))
+        .arg("--")
+        .args(command)
+        .output()
+        .await?;
+
+    anyhow::ensure!(
+        out.status.success(),
+        "{} failed: {}",
+        command.join(" "),
+        String::from_utf8_lossy(&out.stderr).trim()
+    );
+    Ok(())
+}
+
 pub enum Provider {
     Postgres(postgres::PostgresProvider),
     Sqlite(sqlite::SqliteProvider),

@@ -1,4 +1,4 @@
-use crate::{ResourceProvider, ResourceRequest};
+use crate::{ResourceProvider, ResourceRequest, run_as_root};
 use kennel_config::constants::{SQLITE_DB_FILE, SQLITE_STATE_DIR};
 use std::collections::{HashMap, HashSet};
 use std::io::ErrorKind;
@@ -20,30 +20,11 @@ impl SqliteProvider {
         let private = format!("/var/lib/private/{SQLITE_STATE_DIR}/{user}");
         let link = format!("/var/lib/{SQLITE_STATE_DIR}/{user}");
 
-        let out = tokio::process::Command::new("systemd-run")
-            .args([
-                "--quiet",
-                "--wait",
-                "--collect",
-                "--no-ask-password",
-                "--service-type=oneshot",
-                "--description=Kennel: remove SQLite state",
-                "--",
-                "rm",
-                "-rf",
-                "--one-file-system",
-                "--",
-                &private,
-                &link,
-            ])
-            .output()
-            .await?;
-
-        anyhow::ensure!(
-            out.status.success(),
-            "removing SQLite state for {user} failed: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        );
+        run_as_root(
+            "Kennel: remove SQLite state",
+            &["rm", "-rf", "--one-file-system", "--", &private, &link],
+        )
+        .await?;
 
         tracing::info!(user = %user, "removed SQLite database");
         Ok(())
@@ -68,7 +49,7 @@ impl ResourceProvider for SqliteProvider {
 
     async fn teardown(&self, request: &ResourceRequest) -> anyhow::Result<()> {
         let user = &request.system_user;
-        // static sites pass an empty user, which would wipe every database
+        // static sites pass an empty user
         if user.is_empty() {
             return Ok(());
         }

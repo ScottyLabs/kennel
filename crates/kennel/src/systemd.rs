@@ -124,12 +124,6 @@ impl SystemdClient {
             properties.push(("Environment", env_strings.into()));
         }
 
-        if let Ok(socket_path) = std::env::var("VALKEY_SOCKET_PATH")
-            && let Some(group) = valkey_supplementary_group(env, &socket_path)
-        {
-            properties.push(("SupplementaryGroups", vec![group].into()));
-        }
-
         if let Some(dir) = sqlite_state_directory(env, user) {
             properties.push(("StateDirectory", vec![dir].into()));
         }
@@ -310,55 +304,8 @@ fn log_extra_fields(fields: &[String]) -> zbus::Variant<'static> {
         .into()
 }
 
-fn valkey_supplementary_group(env: &HashMap<String, String>, socket_path: &str) -> Option<String> {
-    let url = env.get("VALKEY_URL")?;
-    let path = url.strip_prefix("redis+unix://")?.split('?').next()?;
-    if path != socket_path {
-        return None;
-    }
-
-    std::path::Path::new(path)
-        .parent()?
-        .file_name()
-        .map(|s| s.to_string_lossy().into_owned())
-}
-
 fn sqlite_state_directory(env: &HashMap<String, String>, user: &str) -> Option<String> {
     let assigned = kennel_provision::sqlite::database_path(user);
     (env.get("DATABASE_PATH") == Some(&assigned))
         .then(|| kennel_provision::sqlite::state_directory(user))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const SOCKET: &str = "/run/redis-kennel/redis.sock";
-
-    #[test]
-    fn derives_group_from_valkey_url() {
-        let env = HashMap::from([(
-            "VALKEY_URL".into(),
-            "redis+unix:///run/redis-kennel/redis.sock?db=8".into(),
-        )]);
-        assert_eq!(
-            valkey_supplementary_group(&env, SOCKET).as_deref(),
-            Some("redis-kennel")
-        );
-    }
-
-    #[test]
-    fn ignores_deployments_without_valkey() {
-        let env = HashMap::from([("PORT".into(), "3000".into())]);
-        assert_eq!(valkey_supplementary_group(&env, SOCKET), None);
-    }
-
-    #[test]
-    fn ignores_valkey_url_naming_another_socket() {
-        let env = HashMap::from([(
-            "VALKEY_URL".into(),
-            "redis+unix:///run/systemd-journal/x.sock?db=1".into(),
-        )]);
-        assert_eq!(valkey_supplementary_group(&env, SOCKET), None);
-    }
 }

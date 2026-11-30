@@ -1,106 +1,180 @@
-use crate::{ResourceProvider, ResourceRequest};
-use std::collections::HashMap;
+use crate::{ResourceProvider, ResourceRequest, run_as_root};
+use kennel_config::constants::{
+    UNIT_SLICE, VALKEY_ARCHIVE_DIR, VALKEY_ARCHIVE_RETENTION_DAYS, VALKEY_STATE_DIR,
+};
+use std::collections::{HashMap, HashSet};
+use std::io::ErrorKind;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tokio::process::Command;
 
+/// Per-unit Valkey server running as the unit's `DynamicUser`
 pub struct ValkeyProvider {
-    socket_path: String,
+    server: String,
+}
+
+fn socket_path(user: &str) -> String {
+    format!("/run/{VALKEY_STATE_DIR}/{user}/valkey.sock")
+}
+
+fn server_unit(user: &str) -> String {
+    format!("valkey-{user}.service")
+}
+
+fn state_link(user: &str) -> String {
+    format!("/var/lib/{VALKEY_STATE_DIR}/{user}")
+}
+
+async fn unit_active(unit: &str) -> anyhow::Result<bool> {
+    let status = Command::new("systemctl")
+        .args(["is-active", "--quiet", unit])
+        .status()
+        .await?;
+
+    Ok(status.success())
+}
+
+async fn stop_unit(unit: &str) -> anyhow::Result<()> {
+    let out = Command::new("systemctl")
+        .args(["stop", "--no-ask-password", unit])
+        .output()
+        .await?;
+
+    // 5 is "unit not loaded"
+    if out.status.success() || out.status.code() == Some(5) {
+        return Ok(());
+    }
+
+    anyhow::bail!(
+        "stopping {unit} failed: {}",
+        String::from_utf8_lossy(&out.stderr).trim()
+    )
+}
+
+async fn archive(user: &str) -> anyhow::Result<()> {
+    stop_unit(&server_unit(user)).await?;
+
+    let secs = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let private = format!("/var/lib/private/{VALKEY_STATE_DIR}/{user}");
+    let dest = format!("{VALKEY_ARCHIVE_DIR}/{secs}-{user}");
+    run_as_root(
+        "Kennel: archive Valkey state",
+        &["mv", "--no-target-directory", "--", &private, &dest],
+    )
+    .await?;
+
+    run_as_root(
+        "Kennel: remove Valkey state link",
+        &["rm", "-f", "--", &state_link(user)],
+    )
+    .await?;
+
+    tracing::info!(user = %user, path = %dest, "archived valkey data");
+    Ok(())
+}
+
+async fn prune_archive() -> anyhow::Result<()> {
+    let mut entries = match tokio::fs::read_dir(VALKEY_ARCHIVE_DIR).await {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e.into()),
+    };
+
+    let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let cutoff = now.saturating_sub(VALKEY_ARCHIVE_RETENTION_DAYS * 24 * 60 * 60);
+
+    while let Some(entry) = entries.next_entry().await? {
+        let name = entry.file_name();
+        let Some(archived_at) = name
+            .to_str()
+            .and_then(|n| n.split_once('-'))
+            .and_then(|(secs, _)| secs.parse::<u64>().ok())
+        else {
+            continue;
+        };
+        if archived_at >= cutoff {
+            continue;
+        }
+
+        let path = entry.path();
+        let path = path.to_string_lossy();
+        run_as_root(
+            "Kennel: remove archived Valkey state",
+            &["rm", "-rf", "--one-file-system", "--", &path],
+        )
+        .await?;
+
+        tracing::info!(path = %path, "removed expired valkey archive");
+    }
+
+    Ok(())
 }
 
 impl ValkeyProvider {
-    pub fn new(socket_path: String) -> Self {
-        Self { socket_path }
+    pub fn new(server: String) -> Self {
+        Self { server }
     }
 
-    fn allocation_key(request: &ResourceRequest) -> String {
-        format!(
-            "{}/{}/{}",
-            request.project_name, request.service_name, request.branch_slug
-        )
-    }
+    async fn start(&self, request: &ResourceRequest) -> anyhow::Result<()> {
+        let user = &request.system_user;
+        let unit = server_unit(user);
 
-    /// Run `valkey-cli` against this instance's socket, returning trimmed stdout.
-    async fn cli(&self, args: &[&str]) -> anyhow::Result<String> {
-        let out = tokio::process::Command::new("valkey-cli")
-            .arg("-s")
-            .arg(&self.socket_path)
-            .args(args)
+        // systemd-run refuses a unit that is still loaded and waiting to restart
+        stop_unit(&unit).await?;
+
+        let directory = format!("{VALKEY_STATE_DIR}/{user}");
+        let socket = socket_path(user);
+        let dir = state_link(user);
+        let out = Command::new("systemd-run")
+            .args(["--quiet", "--collect", "--no-ask-password"])
+            .arg(format!("--unit={unit}"))
+            .arg(format!(
+                "--description=Kennel: Valkey for {}/{}",
+                request.service_name, request.branch_slug
+            ))
+            .args([
+                &format!("--property=Slice={UNIT_SLICE}"),
+                "--property=Type=notify",
+                "--property=DynamicUser=yes",
+                &format!("--property=User={user}"),
+                &format!("--property=StateDirectory={directory}"),
+                &format!("--property=RuntimeDirectory={directory}"),
+                "--property=RuntimeDirectoryMode=0700",
+                "--property=Restart=always",
+                "--property=RestartSec=5",
+                "--property=StartLimitIntervalSec=0",
+                "--",
+                &self.server,
+                "--port",
+                "0",
+                "--unixsocket",
+                &socket,
+                "--unixsocketperm",
+                "700",
+                "--dir",
+                &dir,
+                "--databases",
+                "1",
+                "--save",
+                "60",
+                "1",
+                "--appendonly",
+                "yes",
+                "--appendfsync",
+                "everysec",
+                "--supervised",
+                "systemd",
+            ])
             .output()
             .await?;
 
-        if !out.status.success() {
-            anyhow::bail!(
-                "valkey-cli {} failed: {}",
-                args.join(" "),
-                String::from_utf8_lossy(&out.stderr).trim()
-            );
-        }
+        anyhow::ensure!(
+            out.status.success(),
+            "starting {unit} failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        );
 
-        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
-    }
-
-    /// Snapshot the DB, flush it, then remove its allocation entry.
-    async fn deallocate(&self, db_num: u32, key: &str) -> anyhow::Result<()> {
-        self.snapshot_before_flush(db_num, key).await?;
-
-        let db = db_num.to_string();
-        self.cli(&["-n", db.as_str(), "FLUSHDB"]).await?;
-        self.cli(&["-n", "0", "HDEL", "kennel:allocations", key])
-            .await?;
-
-        tracing::info!(key = %key, db = db_num, "deallocated valkey DB");
+        tracing::info!(unit = %unit, "started valkey server");
         Ok(())
-    }
-
-    /// Stream a full dataset dump into the backup dir over the socket before flushing.
-    async fn snapshot_before_flush(&self, db_num: u32, key: &str) -> anyhow::Result<()> {
-        let backup_dir = std::path::Path::new(kennel_config::constants::VALKEY_BACKUP_DIR);
-        std::fs::create_dir_all(backup_dir)?;
-
-        let ts = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
-        let safe_key: String = key
-            .chars()
-            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
-            .collect();
-        let dest = backup_dir.join(format!("predelete-{ts}-db{db_num}-{safe_key}.rdb"));
-        let dest = dest
-            .to_str()
-            .ok_or_else(|| anyhow::anyhow!("backup path is not valid UTF-8"))?;
-
-        // --rdb streams a full dataset dump over the socket to a local file.
-        self.cli(&["--rdb", dest]).await?;
-
-        tracing::info!(db = db_num, key = %key, path = %dest, "snapshotted valkey before flush");
-        Self::prune_backups(backup_dir);
-        Ok(())
-    }
-
-    /// Keep only the most recent `VALKEY_BACKUP_KEEP` pre-delete snapshots.
-    fn prune_backups(dir: &std::path::Path) {
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            return;
-        };
-
-        let mut files: Vec<std::path::PathBuf> = entries
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| {
-                p.file_name()
-                    .and_then(|n| n.to_str())
-                    .is_some_and(|n| n.starts_with("predelete-"))
-            })
-            .collect();
-        files.sort();
-
-        let keep = kennel_config::constants::VALKEY_BACKUP_KEEP;
-        if files.len() > keep {
-            for path in &files[..files.len() - keep] {
-                if let Err(e) = std::fs::remove_file(path) {
-                    tracing::warn!(path = %path.display(), error = %e, "failed to prune valkey backup");
-                }
-            }
-        }
     }
 }
 
@@ -114,128 +188,59 @@ impl ResourceProvider for ValkeyProvider {
         request: &ResourceRequest,
         _config: &kennel_config::KennelConfig,
     ) -> anyhow::Result<HashMap<String, String>> {
-        let key = Self::allocation_key(request);
+        let user = &request.system_user;
+        anyhow::ensure!(!user.is_empty(), "valkey is only available to services");
 
-        // Check if already allocated by querying the allocation hash in DB 0
-        let existing = tokio::process::Command::new("valkey-cli")
-            .args([
-                "-s",
-                &self.socket_path,
-                "-n",
-                "0",
-                "HGET",
-                "kennel:allocations",
-                &key,
-            ])
-            .output()
-            .await?;
+        if !unit_active(&server_unit(user)).await? {
+            self.start(request).await?;
+        }
 
-        let db_num = if existing.status.success() {
-            let out = String::from_utf8_lossy(&existing.stdout).trim().to_string();
-            if !out.is_empty() && out != "(nil)" {
-                match out.parse::<u32>() {
-                    Ok(n) => n,
-                    Err(_) => {
-                        tracing::error!(
-                            key = %key,
-                            value = %out,
-                            "valkey allocation holds a non-numeric DB number; refusing to provision"
-                        );
-                        return Err(anyhow::anyhow!(
-                            "valkey allocation for {key} is not a valid DB number"
-                        ));
-                    }
-                }
-            } else {
-                // Find the next available DB number (1-31, DB 0 is reserved for metadata)
-                let all = tokio::process::Command::new("valkey-cli")
-                    .args([
-                        "-s",
-                        &self.socket_path,
-                        "-n",
-                        "0",
-                        "HVALS",
-                        "kennel:allocations",
-                    ])
-                    .output()
-                    .await?;
-                let used: std::collections::HashSet<u32> = String::from_utf8_lossy(&all.stdout)
-                    .lines()
-                    .filter_map(|l| l.parse().ok())
-                    .collect();
-
-                let next = (1..32u32)
-                    .find(|n| !used.contains(n))
-                    .ok_or_else(|| anyhow::anyhow!("no available Valkey DB numbers"))?;
-
-                tokio::process::Command::new("valkey-cli")
-                    .args([
-                        "-s",
-                        &self.socket_path,
-                        "-n",
-                        "0",
-                        "HSET",
-                        "kennel:allocations",
-                        &key,
-                        &next.to_string(),
-                    ])
-                    .output()
-                    .await?;
-
-                tracing::info!(key = %key, db = next, "allocated valkey DB");
-                next
-            }
-        } else {
-            return Err(anyhow::anyhow!("failed to query valkey allocations"));
-        };
-
-        let mut env = HashMap::new();
-        env.insert(
+        Ok(HashMap::from([(
             "VALKEY_URL".into(),
-            format!("redis+unix://{}?db={db_num}", self.socket_path),
-        );
-        Ok(env)
+            format!("redis+unix://{}", socket_path(user)),
+        )]))
     }
 
     async fn teardown(&self, request: &ResourceRequest) -> anyhow::Result<()> {
-        let key = Self::allocation_key(request);
-
-        let existing = self
-            .cli(&["-n", "0", "HGET", "kennel:allocations", &key])
-            .await?;
-        if let Ok(db_num) = existing.parse::<u32>() {
-            self.deallocate(db_num, &key).await?;
+        let user = &request.system_user;
+        // Static sites pass an empty user
+        if user.is_empty() {
+            return Ok(());
         }
 
-        Ok(())
+        match tokio::fs::symlink_metadata(state_link(user)).await {
+            Ok(_) => archive(user).await,
+            Err(e) if e.kind() == ErrorKind::NotFound => stop_unit(&server_unit(user)).await,
+            Err(e) => Err(e.into()),
+        }
     }
 
     async fn reconcile(&self, active: &[ResourceRequest]) -> anyhow::Result<()> {
-        let active_keys: std::collections::HashSet<String> =
-            active.iter().map(Self::allocation_key).collect();
+        let root = format!("/var/lib/{VALKEY_STATE_DIR}");
+        let active_users: HashSet<&str> = active.iter().map(|r| r.system_user.as_str()).collect();
 
-        let all = self
-            .cli(&["-n", "0", "HKEYS", "kennel:allocations"])
-            .await?;
-        for key in all.lines() {
-            if active_keys.contains(key) {
-                continue;
+        match tokio::fs::read_dir(&root).await {
+            Ok(mut entries) => {
+                while let Some(entry) = entries.next_entry().await? {
+                    let name = entry.file_name();
+                    let Some(user) = name.to_str() else {
+                        continue;
+                    };
+                    let plain_name = user.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+                    if active_users.contains(user) || !plain_name {
+                        continue;
+                    }
+
+                    tracing::info!(user = %user, "archiving orphaned valkey server");
+                    if let Err(e) = archive(user).await {
+                        tracing::warn!(user = %user, error = %e, "failed to archive orphaned valkey server");
+                    }
+                }
             }
-
-            let existing = self
-                .cli(&["-n", "0", "HGET", "kennel:allocations", key])
-                .await?;
-            let Ok(db_num) = existing.parse::<u32>() else {
-                tracing::warn!(key = %key, "orphaned allocation with unparseable DB number; leaving in place");
-                continue;
-            };
-
-            tracing::info!(key = %key, db = db_num, "reconciling orphaned valkey allocation");
-            if let Err(e) = self.deallocate(db_num, key).await {
-                tracing::warn!(key = %key, error = %e, "failed to deallocate orphaned valkey DB");
-            }
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
         }
 
-        Ok(())
+        prune_archive().await
     }
 }
