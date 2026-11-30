@@ -1,3 +1,4 @@
+kennelInputs:
 {
   lib,
   config,
@@ -9,7 +10,14 @@ let
   cfg = config.scottylabs.postgres;
   projectName = config.scottylabs.project.name;
   package = pkgs.postgresql_19;
-  postgres = package.withPackages cfg.extensions;
+  extensions = package.pkgs // {
+    inherit
+      (kennelInputs.nixpkgs-pg_jsonschema.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql_19.pkgs
+      )
+      pg_jsonschema
+      ;
+  };
+  postgres = package.withPackages (_: cfg.extensions extensions);
 
   sqlNames = {
     pgvector = "vector";
@@ -94,7 +102,7 @@ in
 
       kennel = {
         resources = [ "postgres" ];
-        postgresExtensions = map sqlName (cfg.extensions package.pkgs);
+        postgresExtensions = map sqlName (cfg.extensions extensions);
       };
     };
   };

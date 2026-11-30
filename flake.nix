@@ -14,6 +14,8 @@
     nixpkgs-garage.url = "github:ap-1/nixpkgs/garage-3-webadmin";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/0c864f08ec7b010e8db86c09c3c3f918a73452ac";
+    # TODO: https://github.com/NixOS/nixpkgs/pull/595493
+    nixpkgs-pg_jsonschema.url = "github:ap-1/nixpkgs/init-pg_jsonschema";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";

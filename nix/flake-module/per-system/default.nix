@@ -14,7 +14,7 @@ kennelInputs: [
   (import ./python.nix kennelInputs)
   (import ./android.nix kennelInputs)
   (import ./ios.nix kennelInputs)
-  ./postgres.nix
+  (import ./postgres.nix kennelInputs)
   ./sqlite.nix
   ./valkey.nix
   (import ./garage.nix kennelInputs)
