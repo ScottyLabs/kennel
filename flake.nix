@@ -13,7 +13,7 @@
     # TODO: https://github.com/NixOS/nixpkgs/pull/593390, https://github.com/NixOS/nixpkgs/pull/593395
     nixpkgs-garage.url = "github:ap-1/nixpkgs/garage-3-webadmin";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
-    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/0c864f08ec7b010e8db86c09c3c3f918a73452ac";
+    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/6b70d204de0d00e673ecea4854453b7cffe8e0e4";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";
