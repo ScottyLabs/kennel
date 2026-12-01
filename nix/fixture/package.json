@@ -1,0 +1,8 @@
+{
+  "name": "fixture-web",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vitest": "^4"
+  }
+}

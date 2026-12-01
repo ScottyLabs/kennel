@@ -143,6 +143,19 @@ It also needs a root `deno.json` that excludes that directory, so the `deno chec
 
 For a SvelteKit app, `svelte-check` type-checks it (enable `scottylabs.deno.svelte.enable`).
 
+To use Node.js instead of Deno, enable `scottylabs.node` and list each frontend's directory:
+
+```nix
+scottylabs.node = {
+  enable = true;
+  dirs = [ "sites/app" ];
+};
+```
+
+Make sure each such directory has a `pnpm-lock.yaml` and a `tsconfig.json`.
+
+Build these frontends with [`buildPnpmPackage`](../reference/build-helpers.md#buildpnpmpackage).
+
 The oxlint hook also enforces the [landmines](https://github.com/interfere-inc/landmines) and [anti-slop](https://github.com/dmmulroy/anti-slop) rules. These apply automatically unless the project has its own `.oxlintrc.json` in the repository root, which then has to extend kennel's config from `.scottylabs`, where the dev shell links it:
 
 ```json

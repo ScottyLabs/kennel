@@ -1,7 +1,6 @@
 # Offline npm and JSR cache for deno
 {
   lib,
-  stdenv,
   fetchurl,
   runCommand,
   writeText,
@@ -157,12 +156,4 @@ in
         )}
         ${lib.optionalString (jsrEntries != [ ]) ''cp -r ${jsrCache}/. "$out/remote/https/jsr.io/"''}
       '';
-
-  # patchelf linux addons, dropping musl packages it cannot fix
-  patchAddons = lib.optionalString stdenv.hostPlatform.isLinux ''
-    if [ -d node_modules ]; then
-      find node_modules -type d -name '*musl*' -prune -exec rm -rf {} +
-      autoPatchelf node_modules
-    fi
-  '';
 }

@@ -22,6 +22,7 @@
 
 let
   denoLib = callPackage ./deno.nix { };
+  patchAddons = callPackage ../patch-addons.nix { };
   denoCache = denoLib.mkCache {
     name = pname;
     lockfile = src + "/deno.lock";
@@ -48,7 +49,7 @@ stdenv.mkDerivation {
     deno install --cached-only --frozen${
       lib.optionalString (entrypoint != null) " --entrypoint ${lib.escapeShellArg "${cwd}/${entrypoint}"}"
     }
-    ${denoLib.patchAddons}
+    ${patchAddons}
     runHook postConfigure
   '';
 

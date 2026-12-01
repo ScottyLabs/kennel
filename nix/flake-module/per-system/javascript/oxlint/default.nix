@@ -27,7 +27,7 @@ let
 in
 
 assert pkgs.lib.assertMsg (plugins == oxlint.version)
-  "@oxlint/plugins is ${plugins} but oxlint is ${oxlint.version}; update deno/oxlint/package.json and its lock";
+  "@oxlint/plugins is ${plugins} but oxlint is ${oxlint.version}; update javascript/oxlint/package.json and its lock";
 
 {
   inherit bundle;

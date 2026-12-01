@@ -10,10 +10,10 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    # TODO: https://github.com/NixOS/nixpkgs/pull/593390, https://github.com/NixOS/nixpkgs/pull/593395
-    nixpkgs-garage.url = "github:ap-1/nixpkgs/garage-3-webadmin";
+    # TODO: https://github.com/NixOS/nixpkgs/pull/593390
+    nixpkgs-garage.url = "github:NixOS/nixpkgs/3a1cc6df4ee8b3eaa57ef81e85ddc6a9d15da54a";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
-    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/0c864f08ec7b010e8db86c09c3c3f918a73452ac";
+    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/e8b82c2a34d2289df585044a5a16731b4846d07d";
     # TODO: https://github.com/NixOS/nixpkgs/pull/595493
     nixpkgs-pg_jsonschema.url = "github:ap-1/nixpkgs/init-pg_jsonschema";
 
@@ -81,6 +81,11 @@
     anti-slop = {
       url = "github:dmmulroy/anti-slop";
       flake = false;
+    };
+
+    importPnpmLock = {
+      url = "git+https://tangled.org/anish.land/importPnpmLock.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 

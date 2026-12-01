@@ -19,11 +19,7 @@
         scottylabs = {
           project.name = "fixture";
           rust.enable = true;
-          # svelte would need a SvelteKit app here
-          deno = {
-            enable = true;
-            react.enable = true;
-          };
+          node.enable = true;
           python.enable = true;
           postgres.enable = true;
           sqlite.enable = true;

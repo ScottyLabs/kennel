@@ -56,7 +56,9 @@ let
     ./cache.nix
     ./ci.nix
     ./postgres.nix
+    ./javascript.nix
     ./deno.nix
+    ./node.nix
     ./rust.nix
   ];
 in

@@ -8,6 +8,13 @@
 {
   buildDenoTask = pkgs.callPackage ./build-deno-task { };
 
+  buildPnpmPackage = pkgs.callPackage ./build-pnpm-package {
+    inherit (kennelInputs.importPnpmLock.legacyPackages.${pkgs.stdenv.hostPlatform.system})
+      importPnpmLock
+      iplConfigHook
+      ;
+  };
+
   buildRustService = import ./build-rust-service {
     inherit pkgs;
     inherit (kennelInputs) crane;

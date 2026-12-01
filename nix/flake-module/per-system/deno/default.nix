@@ -1,4 +1,3 @@
-kennelInputs:
 {
   lib,
   config,
@@ -10,18 +9,7 @@ let
   cfg = config.scottylabs.deno;
   inherit (config.scottylabs) root;
   denoLib = pkgs.callPackage ../../../lib/build-deno-task/deno.nix { };
-
-  oxlint = import ./oxlint {
-    inherit pkgs kennelInputs;
-    react = cfg.react.enable;
-  };
-
-  tsrs = pkgs.callPackage "${kennelInputs.nixpkgs-tsrs}/pkgs/by-name/ts/tsrs/package.nix" {
-    rustPlatform = pkgs.makeRustPlatform {
-      cargo = config.scottylabs.rust.toolchain;
-      rustc = config.scottylabs.rust.toolchain;
-    };
-  };
+  patchAddons = pkgs.callPackage ../../../lib/patch-addons.nix { };
 
   # A workspace member without its own lock resolves from the root deno.lock
   lockfiles = lib.unique (
@@ -60,16 +48,9 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Enable the Deno toolchain. Adds [Deno](https://deno.com),
-        [oxlint](https://oxc.rs/docs/guide/usage/linter.html), and
-        [oxfmt](https://oxc.rs/docs/guide/usage/formatter). Runs oxlint,
-        `deno check`, and `deno test` on every commit. oxlint applies safe fixes
-        and also enforces the
-        [landmines](https://github.com/interfere-inc/landmines) and
-        [anti-slop](https://github.com/dmmulroy/anti-slop) rules in
-        `.scottylabs/oxlint/oxlintrc.json`, which the project's root
-        `.oxlintrc.json` must list in `extends`. Other oxlint configs aren't
-        allowed.
+        Enable Deno. On every commit, oxlint and oxfmt check the code,
+        `deno check` type-checks it, and `deno test` runs its tests. A root
+        `.oxlintrc.json` must extend `.scottylabs/oxlint/oxlintrc.json`.
       '';
     };
 
@@ -118,9 +99,7 @@ in
         buildInputs = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.stdenv.cc.cc.lib;
         setup = ''
           export DENO_DIR="$TMPDIR/deno"
-          export OXLINT_TSGOLINT_PATH=${lib.getExe' tsrs "tsrs-lint"}
-          mkdir -p "$DENO_DIR" .scottylabs
-          ln -s ${oxlint.bundle} .scottylabs/oxlint
+          mkdir -p "$DENO_DIR"
         ''
         + lib.concatMapStrings (cache: ''
           cp -rn ${cache}/. "$DENO_DIR/"
@@ -131,16 +110,13 @@ in
             cd ${lib.escapeShellArg dir}
             deno install --cached-only --frozen
             ${lib.optionalString cfg.svelte.enable "deno run -A --cached-only npm:@sveltejs/kit/svelte-kit sync"}
-            ${denoLib.patchAddons}
+            ${patchAddons}
           )
         '') cfg.dirs;
       };
 
       shell = {
         packages = [ pkgs.deno ] ++ lib.optional cfg.svelte.enable pkgs.svelte-check;
-
-        # oxlint prefers node_modules/.bin/tsgolint over PATH
-        env.OXLINT_TSGOLINT_PATH = lib.getExe' tsrs "tsrs-lint";
 
         exports = ''
           export DENO_DIR="$SCOTTYLABS_STATE/deno"
@@ -149,31 +125,10 @@ in
         hook = lib.concatMapStrings (dir: ''
           (cd "$SCOTTYLABS_ROOT"/${lib.escapeShellArg dir} && deno install${lib.optionalString cfg.svelte.enable " && deno run -A npm:@sveltejs/kit/svelte-kit sync"})
         '') cfg.dirs;
-
-        # the path a project's .oxlintrc.json extends
-        files.".scottylabs/oxlint" = oxlint.bundle;
       };
-    };
-
-    treefmt.programs.oxfmt = {
-      enable = true;
-      excludes = [ "*.md" ];
     };
 
     pre-commit.settings.hooks = {
-      oxlint = {
-        enable = true;
-        package = oxlint.wrapper;
-        args = [ "--no-error-on-unmatched-pattern" ];
-        types_or = [
-          "javascript"
-          "jsx"
-          "ts"
-          "tsx"
-          "svelte"
-        ];
-        settings.fix = [ "safe" ];
-      };
       svelte-check = lib.mkIf cfg.svelte.enable {
         enable = true;
         entry = lib.getExe pkgs.svelte-check;

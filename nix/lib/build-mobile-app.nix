@@ -9,6 +9,7 @@
 
 let
   denoLib = callPackage ./build-deno-task/deno.nix { };
+  patchAddons = callPackage ./patch-addons.nix { };
 
   nodeModules =
     { src, pname }:
@@ -27,7 +28,7 @@ let
         cp -r ${cache}/. "$DENO_DIR"
         chmod -R u+w "$DENO_DIR"
         deno install --cached-only --frozen
-        ${denoLib.patchAddons}
+        ${patchAddons}
       '';
     };
 

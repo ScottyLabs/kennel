@@ -167,6 +167,53 @@ helpers.buildDenoTask {
 }
 ```
 
+## `buildPnpmPackage`
+
+Builds a pnpm project, or a single member of a pnpm workspace, running a `package.json` script and copying its output directory. Dependencies are fetched with the integrity hashes in `pnpm-lock.yaml`, so a dependency without one, such as a tarball URL, fails the build. On Linux it patches the prebuilt native addons and drops the musl variants, which cannot be patched against a glibc host.
+
+### `src`
+
+Directory holding `pnpm-lock.yaml`. In a pnpm workspace this is the workspace root, and `cwd` selects the member to build.
+
+Type: `path`, required
+
+### `cwd`
+
+Subdirectory of `src` to build in, for a pnpm workspace member. `output` resolves relative to it.
+
+Type: `str`, default: `"."`
+
+### `pname`
+
+Package name.
+
+Type: `str`, required
+
+### `version`
+
+Package version.
+
+Type: `str`, default: `"0.1.0"`
+
+### `script`
+
+The `package.json` script to run.
+
+Type: `str`, default: `"build"`
+
+### `output`
+
+Directory the script emits, copied verbatim to the result.
+
+Type: `str`, default: `"dist"`
+
+```nix
+helpers.buildPnpmPackage {
+  src = ./sites/web;
+  pname = "link-shortener-web";
+}
+```
+
 ## `buildAndroidApp`
 
 Builds a [Capacitor](https://capacitorjs.com) app's Android project into a release APK. To fill the Gradle lockfile, start it as `{}` and run from the repository root:
