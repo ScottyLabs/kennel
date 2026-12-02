@@ -25,10 +25,16 @@ struct ListResponse {
 #[derive(Deserialize, Debug)]
 struct Record {
     id: String,
-    #[serde(rename = "type")]
-    kind: String,
     content: String,
     comment: Option<String>,
+}
+
+impl Record {
+    fn is_managed(&self) -> bool {
+        self.comment
+            .as_deref()
+            .is_some_and(|c| c.ends_with(MANAGED_SUFFIX))
+    }
 }
 
 #[derive(Serialize)]
@@ -73,7 +79,7 @@ impl CloudflareClient {
             return Ok(false);
         };
 
-        let existing = self.find_record(&zone_id, fqdn).await?;
+        let existing = self.find_cname(&zone_id, fqdn).await?;
         let comment = record_comment(project_name);
         let body = UpsertBody {
             kind: "CNAME",
@@ -86,9 +92,15 @@ impl CloudflareClient {
 
         let resp = match existing {
             Some(record) => {
-                if record.kind == "CNAME" && record.content == self.tunnel_target {
+                if record.content == self.tunnel_target {
                     tracing::debug!(fqdn = %fqdn, zone = %zone_name, "dns record already current");
                     return Ok(true);
+                }
+                if !record.is_managed() {
+                    anyhow::bail!(
+                        "{fqdn} has a CNAME to {} that kennel doesn't manage",
+                        record.content
+                    );
                 }
                 let url = format!("{API_BASE}/zones/{zone_id}/dns_records/{}", record.id);
                 self.client.put(&url)
@@ -116,16 +128,12 @@ impl CloudflareClient {
             return Ok(());
         };
 
-        let Some(record) = self.find_record(&zone_id, fqdn).await? else {
+        let Some(record) = self.find_cname(&zone_id, fqdn).await? else {
             return Ok(());
         };
 
-        let managed = record
-            .comment
-            .as_deref()
-            .is_some_and(|c| c.ends_with(MANAGED_SUFFIX));
-        if !managed {
-            tracing::debug!(fqdn = %fqdn, zone = %zone_name, kind = %record.kind, "skipping record kennel does not manage");
+        if !record.is_managed() {
+            tracing::debug!(fqdn = %fqdn, zone = %zone_name, "skipping cname kennel does not manage");
             return Ok(());
         }
 
@@ -146,9 +154,9 @@ impl CloudflareClient {
         Ok(())
     }
 
-    async fn find_record(&self, zone_id: &str, fqdn: &str) -> Result<Option<Record>> {
+    async fn find_cname(&self, zone_id: &str, fqdn: &str) -> Result<Option<Record>> {
         let name = urlencoding::encode(fqdn);
-        let url = format!("{API_BASE}/zones/{zone_id}/dns_records?name={name}");
+        let url = format!("{API_BASE}/zones/{zone_id}/dns_records?type=CNAME&name={name}");
         let resp = self
             .client
             .get(&url)
