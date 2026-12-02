@@ -237,6 +237,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-ty": {
+      "locked": {
+        "lastModified": 1796147422,
+        "narHash": "sha256-XoxY558IkzrSvZaRH0CseFmj9jtpJcqGpx+urB2zqRc=",
+        "owner": "ddogfoodd",
+        "repo": "nixpkgs",
+        "rev": "20b6722f3d4f3b399467e85062cb1fbef55da0d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ddogfoodd",
+        "ref": "update-ty",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-xtool": {
       "locked": {
         "lastModified": 1795262791,
@@ -333,6 +349,7 @@
         "nixpkgs-garage": "nixpkgs-garage",
         "nixpkgs-pg_jsonschema": "nixpkgs-pg_jsonschema",
         "nixpkgs-tsrs": "nixpkgs-tsrs",
+        "nixpkgs-ty": "nixpkgs-ty",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "ricochet": "ricochet",

@@ -10,6 +10,7 @@ let
   cfg = config.scottylabs.python;
   inherit (config.scottylabs) root;
   project = if cfg.dir == "." then root else "${root}/${cfg.dir}";
+  ty = kennelInputs.nixpkgs-ty.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ty;
 
   # every locked dependency group so ty and pytest see the dev tools
   devEnv =
@@ -54,7 +55,8 @@ in
         [ruff](https://docs.astral.sh/ruff/), and
         [ty](https://github.com/astral-sh/ty). Runs `uv sync` on shell entry and
         ruff, ty, and [pytest](https://docs.pytest.org) on every commit. pytest
-        must be in the project's dev dependencies.
+        must be in the project's dev dependencies. ruff requires type
+        annotations and ty runs in strict mode.
       '';
     };
 
@@ -138,13 +140,42 @@ in
     treefmt.programs.ruff-format.enable = true;
 
     pre-commit.settings.hooks = {
-      ruff.enable = true;
+      ruff = {
+        enable = true;
+        args = [
+          "--extend-select"
+          "ANN"
+        ];
+      };
       ty = {
         enable = true;
+        package = ty;
         pass_filenames = false;
+        settings.error = [
+          "unsound-return"
+          "unsound-yield"
+          "unsound-assignment"
+          "missing-type-argument"
+          "disjoint-cast"
+          "redundant-condition-strict"
+          "possibly-missing-attribute"
+          "possibly-unresolved-reference"
+          "truthiness-test-of-none-union"
+          "blanket-ignore-comment"
+          "missing-override-decorator"
+          "dynamic-function-decorator-return"
+        ];
         args = [
           "--project"
           cfg.dir
+          "--config"
+          "analysis.strict-equality-semantics=true"
+          "--config"
+          "analysis.strict-generic-narrowing=true"
+          "--config"
+          ''analysis.return-type-inference="always"''
+          "--config"
+          "analysis.respect-type-ignore-comments=false"
         ];
       };
       pytest = {
