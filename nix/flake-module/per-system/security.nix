@@ -7,28 +7,36 @@
 
 let
   cfg = config.scottylabs.security;
-  targets = map (t: t.package) (
-    builtins.attrValues config.services ++ builtins.attrValues config.sites
-  );
+  packagesOf = kind: lib.mapAttrs' (name: t: lib.nameValuePair "${kind}-${name}" t.package);
 in
 {
-  options.scottylabs.security = {
-    vulnix.enable = lib.mkOption {
+  options.scottylabs.security.vulnix = {
+    enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = ''
-        Scan the runtime closure of every service and site against NVD CVEs
-        via [vulnix](https://github.com/nix-community/vulnix). List accepted
-        matches in `vulnix.whitelist`.
+        Scan the runtime closure of every package in `vulnix.packages` against
+        NVD CVEs via [vulnix](https://github.com/nix-community/vulnix). List
+        accepted matches in `vulnix.whitelist`.
       '';
     };
 
-    vulnix.whitelist = lib.mkOption {
+    whitelist = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = "Path or URL to a TOML whitelist of accepted CVE matches, passed as `vulnix -w`";
     };
+
+    packages = lib.mkOption {
+      type = lib.types.attrsOf lib.types.package;
+      description = "Packages to scan, keyed by name; kennel adds every service, site, and tool";
+    };
   };
+
+  config.scottylabs.security.vulnix.packages =
+    packagesOf "service" config.services
+    // packagesOf "site" config.sites
+    // packagesOf "tool" config.tools;
 
   config.scottylabs.ci.checks = lib.mkMerge [
     {
@@ -40,10 +48,10 @@ in
       '';
       semgrep = "${lib.getExe' pkgs.semgrep "semgrep"} --config auto --error --exclude .forgejo .";
     }
-    (lib.mkIf (cfg.vulnix.enable && targets != [ ]) {
+    (lib.mkIf (cfg.vulnix.enable && cfg.vulnix.packages != { }) {
       vulnix = "${lib.getExe pkgs.vulnix} --closure ${
         lib.optionalString (cfg.vulnix.whitelist != null) "-w ${lib.escapeShellArg cfg.vulnix.whitelist}"
-      } ${lib.escapeShellArgs targets}";
+      } ${lib.escapeShellArgs (builtins.attrValues cfg.vulnix.packages)}";
     })
   ];
 }
