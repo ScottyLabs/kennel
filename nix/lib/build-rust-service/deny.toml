@@ -30,4 +30,5 @@ deny = [
   { crate = "native-tls", use-instead = "rustls" },
   { crate = "openssl", use-instead = "rustls" },
   { crate = "openssl-sys", use-instead = "rustls" },
+  { crate = "ring", use-instead = "aws-lc-rs" },
 ]

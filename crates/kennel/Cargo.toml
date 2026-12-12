@@ -27,7 +27,8 @@ sea-orm-migration = { version = "2.0.4", features = [
   "runtime-tokio",
   "sqlx-sqlite",
 ] }
-secretspec = { version = "0.21.1", features = [
+# TODO: https://github.com/cachix/secretspec/pull/613
+secretspec = { git = "https://github.com/cachix/secretspec", rev = "eb5abfbc26c73c938cf4e6dc4cef694948665eb0", features = [
   "openbao",
 ], default-features = false }
 serde = { version = "1.0.228", features = ["derive"] }

@@ -69,6 +69,7 @@ The `deny` check runs `cargo deny check bans licenses`. Without a `deny.toml` in
 - Allows common permissive licenses, plus the licenses in the project's own `license` field (`workspace.package.license` or `package.license` in the root `Cargo.toml`)
 - Skips workspace crates with `publish = false`
 - Bans `openssl`, `openssl-sys`, and `native-tls`. Use [rustls](https://github.com/rustls/rustls) for TLS instead
+- Bans `ring`. Use [aws-lc-rs](https://github.com/aws/aws-lc-rs) for cryptography instead
 
 A `deny.toml` in `src` replaces the default entirely. To change it, copy the default and add your project's license to `licenses.allow`.
 
