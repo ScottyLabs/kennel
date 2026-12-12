@@ -11,6 +11,7 @@ let
   projectName = config.scottylabs.project.name;
   inherit (pkgs.stdenv) hostPlatform;
   readOnlyKeyId = "GK86a1015b84fc446d260e66b9";
+  sccache = kennelInputs.nixpkgs-sccache.legacyPackages.${hostPlatform.system}.sccache;
 
   rustBin = kennelInputs.rust-overlay.lib.mkRustBin { } pkgs.buildPackages;
   # changing this rebuilds every Rust dependency in every project
@@ -120,7 +121,7 @@ in
     scottylabs.shell = {
       packages = [
         toolchain
-        pkgs.sccache
+        sccache
       ]
       ++ (
         if hostPlatform.isLinux then
@@ -140,12 +141,14 @@ in
         CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
         CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
         CARGO_PROFILE_DEV_BUILD_OVERRIDE_CODEGEN_BACKEND = "llvm";
+        CARGO_PROFILE_DEV_TRIM_PATHS = "all";
         RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
         RUSTDOCFLAGS = rustFlags;
         RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
         RUST_LOG = "${builtins.replaceStrings [ "-" ] [ "_" ] projectName}=debug";
-        RUSTC_WRAPPER = lib.getExe pkgs.sccache;
+        RUSTC_WRAPPER = lib.getExe sccache;
         SCCACHE_BUCKET = "sccache";
+        SCCACHE_CLIENT_SIDE = "1";
         SCCACHE_ENDPOINT = "https://s3.scottylabs.org";
         SCCACHE_REGION = "us-east-1";
       }
@@ -157,6 +160,7 @@ in
         export CARGO_TARGET_DIR="$SCOTTYLABS_STATE/target"
         export CARGO_INSTALL_ROOT="$SCOTTYLABS_STATE/cargo-install"
         export PATH="$PATH:$CARGO_INSTALL_ROOT/bin:''${CARGO_HOME:-$HOME/.cargo}/bin"
+        export SCCACHE_BASEDIRS="$HOME"
         export AWS_ACCESS_KEY_ID="''${AWS_ACCESS_KEY_ID:-${readOnlyKeyId}}"
         export AWS_SECRET_ACCESS_KEY="''${AWS_SECRET_ACCESS_KEY:-298e02b2ee7eb97c8112ee97876feea9894e7916457efee2fbf255ffdb676b38}" # gitleaks:allow nosemgrep: detected-aws-secret-access-key
       '';

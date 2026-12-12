@@ -12,6 +12,8 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/e8b82c2a34d2289df585044a5a16731b4846d07d";
+    # TODO: https://github.com/NixOS/nixpkgs/pull/601084
+    nixpkgs-sccache.url = "github:ap-1/nixpkgs/1371bc77b6bcbfcff46b1021bf0b99eee96affe2";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";
