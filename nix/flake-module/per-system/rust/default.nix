@@ -15,7 +15,7 @@ let
 
   rustBin = kennelInputs.rust-overlay.lib.mkRustBin { } pkgs.buildPackages;
   # changing this rebuilds every Rust dependency in every project
-  nightly = "2026-11-26";
+  nightly = "2026-12-12";
   toolchain = rustBin.nightly.${nightly}.minimal.override {
     extensions = [
       "clippy"
