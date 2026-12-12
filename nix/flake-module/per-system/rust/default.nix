@@ -41,7 +41,22 @@ let
     import ../../../lib/build-rust-service/clippy-lints.nix
   );
 
+  # stop cargo from building outside the dev shell
+  requireDevShell = pkgs.writeShellApplication {
+    name = "require-dev-shell";
+    text = ''
+      if [ -z "''${SCOTTYLABS_STATE:-}" ]; then
+        echo "not in the dev shell, run nix develop first" >&2
+        exit 1
+      fi
+      exec "$@"
+    '';
+  };
+
   cargoConfig = (pkgs.formats.toml { }).generate "cargo-config.toml" {
+    # overridden by RUSTC_WRAPPER (sccache) inside the shell
+    build.rustc-wrapper = lib.getExe requireDevShell;
+
     profile.dev.package = lib.genAttrs cfg.cranelift.excludePackages (_: {
       codegen-backend = "llvm";
     });
