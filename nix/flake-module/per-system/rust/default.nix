@@ -13,19 +13,18 @@ let
   readOnlyKeyId = "GK86a1015b84fc446d260e66b9";
 
   rustBin = kennelInputs.rust-overlay.lib.mkRustBin { } pkgs.buildPackages;
-  toolchain = rustBin.selectLatestNightlyWith (
-    t:
-    t.minimal.override {
-      extensions = [
-        "clippy"
-        "rustfmt"
-        "rust-analyzer"
-        "rust-src"
-        "llvm-tools-preview"
-        "rustc-codegen-cranelift-preview"
-      ];
-    }
-  );
+  # changing this rebuilds every Rust dependency in every project
+  nightly = "2026-11-26";
+  toolchain = rustBin.nightly.${nightly}.minimal.override {
+    extensions = [
+      "clippy"
+      "rustfmt"
+      "rust-analyzer"
+      "rust-src"
+      "llvm-tools-preview"
+      "rustc-codegen-cranelift-preview"
+    ];
+  };
 
   # TODO: wild needs a GCC with native support before it can use -fuse-ld=wild
   linkerFlags =
@@ -98,7 +97,7 @@ in
     toolchain = lib.mkOption {
       type = lib.types.package;
       default = toolchain;
-      defaultText = lib.literalMD "the latest nightly with every component the shell needs";
+      defaultText = lib.literalMD "nightly-${nightly} with every component the shell needs";
       readOnly = true;
       description = "The Rust toolchain for the dev shell and `buildRustService`";
     };
@@ -141,6 +140,7 @@ in
       env = {
         CARGO_PROFILE_DEV_DEBUG = "0";
         CARGO_UNSTABLE_CODEGEN_BACKEND = "true";
+        CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
         CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
         CARGO_PROFILE_DEV_BUILD_OVERRIDE_CODEGEN_BACKEND = "llvm";
         RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
