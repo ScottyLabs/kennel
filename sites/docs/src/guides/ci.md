@@ -9,7 +9,7 @@ On every system in the flake's `systems`, the shared module checks:
 On `x86_64-linux`, it also checks:
 
 - `hooks`: every pre-commit hook your modules enable (formatting, linting, type-checking, tests), run in the build sandbox without network access. When `scottylabs.postgres` is enabled, it gets an empty PostgreSQL database in `DATABASE_URL`. A few hooks run elsewhere instead:
-  - Clippy and `cargo-test` run in the Rust checks below
+  - Clippy and `cargo-nextest` run in the Rust checks below
   - The commit message hooks run only locally
 - `clippy`, `test`, and `deny` for each `buildRustService` target, built against its cached dependencies. `test` also gets an empty PostgreSQL database in `DATABASE_URL` when `scottylabs.postgres` is enabled. cargo-mutants runs only on demand (see [`buildRustService`](../reference/build-helpers.md#buildrustservice))
 - `kennel`: the deploy manifest, which builds every service and site

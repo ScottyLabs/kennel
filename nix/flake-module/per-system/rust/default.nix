@@ -76,7 +76,7 @@ in
         [cranelift](https://github.com/rust-lang/rustc_codegen_cranelift),
         clippy, rustfmt, the [wild](https://github.com/davidlattimore/wild)
         linker, and [sccache](https://github.com/mozilla/sccache). Runs clippy,
-        `cargo test`, [cargo-machete](https://github.com/bnjbvr/cargo-machete),
+        [cargo-nextest](https://nexte.st), [cargo-machete](https://github.com/bnjbvr/cargo-machete),
         and kennel's [ast-grep](https://ast-grep.github.io) rules on every
         commit.
       '';
@@ -137,6 +137,7 @@ in
       packages = [
         toolchain
         sccache
+        pkgs.cargo-nextest
       ]
       ++ (
         if hostPlatform.isLinux then
@@ -198,7 +199,7 @@ in
     # buildRustService checks run these against cached dependencies
     scottylabs.hooksCheck.skip = [
       "clippy"
-      "cargo-test"
+      "cargo-nextest"
     ];
 
     pre-commit.settings.hooks = {
@@ -210,10 +211,10 @@ in
         };
         settings.offline = false;
       };
-      cargo-test = {
+      cargo-nextest = {
         enable = true;
-        name = "cargo-test";
-        entry = "cargo test";
+        name = "cargo-nextest";
+        entry = "cargo nextest run --no-tests=pass";
         files = "\\.(rs|toml)$";
         pass_filenames = false;
         language = "system";

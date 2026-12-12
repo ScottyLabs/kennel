@@ -94,12 +94,13 @@ package
             + pkgs.lib.concatMapStrings (lint: " --deny ${lint}") (import ./clippy-lints.nix);
         }
       );
-      test = craneLib.cargoTest (
+      test = craneLib.cargoNextest (
         commonArgs
         // testArgs
         // {
           inherit cargoArtifacts;
           nativeBuildInputs = nativeBuildInputs ++ checkSetup.nativeBuildInputs;
+          cargoNextestExtraArgs = "--no-tests=pass";
         }
       );
       deny = craneLib.cargoDeny (
@@ -117,8 +118,14 @@ package
       // {
         cargoArtifacts = mutantsArtifacts;
         pnameSuffix = "-mutants";
-        nativeBuildInputs = nativeBuildInputs ++ checkSetup.nativeBuildInputs ++ [ pkgs.cargo-mutants ];
-        buildPhaseCargoCommand = "cargo mutants --in-place --no-shuffle";
+        nativeBuildInputs =
+          nativeBuildInputs
+          ++ checkSetup.nativeBuildInputs
+          ++ [
+            pkgs.cargo-mutants
+            pkgs.cargo-nextest
+          ];
+        buildPhaseCargoCommand = "cargo mutants --in-place --no-shuffle --test-tool nextest";
         installPhaseCommand = "cp -r mutants.out $out";
         doInstallCargoArtifacts = false;
       }
