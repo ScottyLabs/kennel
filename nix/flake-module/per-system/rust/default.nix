@@ -26,15 +26,12 @@ let
     ];
   };
 
-  # TODO: wild needs a GCC with native support before it can use -fuse-ld=wild
+  # TODO: https://github.com/rui314/mold/tree/main/macho
   linkerFlags =
-    if hostPlatform.isLinux then
-      "-C linker-features=-lld -C link-arg=-B${pkgs.wild}/bin"
-      + lib.optionalString hostPlatform.isAarch64 " -Z unstable-options"
-    else
-      "-C link-arg=-fuse-ld=lld";
+    if hostPlatform.isLinux then "-C link-arg=-fuse-ld=wild" else "-C link-arg=-fuse-ld=lld";
 
   # cranelift omits fp-armv8 on aarch64, which rustc reports as an ABI mismatch with LLVM-built crates
+  # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/pull/1732
   rustFlags =
     linkerFlags
     + lib.optionalString hostPlatform.isAarch64 " -C unsafe-allow-abi-mismatch=target-feature";
