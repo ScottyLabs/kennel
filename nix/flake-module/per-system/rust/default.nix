@@ -140,11 +140,9 @@ in
         CARGO_UNSTABLE_CODEGEN_BACKEND = "true";
         CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
         CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
-        CARGO_PROFILE_DEV_BUILD_OVERRIDE_CODEGEN_BACKEND = "llvm";
         CARGO_PROFILE_DEV_TRIM_PATHS = "all";
         RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
         RUSTDOCFLAGS = rustFlags;
-        RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
         RUST_LOG = "${builtins.replaceStrings [ "-" ] [ "_" ] projectName}=debug";
         RUSTC_WRAPPER = lib.getExe sccache;
         SCCACHE_BUCKET = "sccache";
