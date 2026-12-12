@@ -10,14 +10,8 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    # TODO: https://github.com/NixOS/nixpkgs/pull/593390
-    nixpkgs-garage.url = "github:NixOS/nixpkgs/3a1cc6df4ee8b3eaa57ef81e85ddc6a9d15da54a";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/e8b82c2a34d2289df585044a5a16731b4846d07d";
-    # TODO: https://github.com/NixOS/nixpkgs/pull/595493
-    nixpkgs-pg_jsonschema.url = "github:ap-1/nixpkgs/init-pg_jsonschema";
-    # TODO https://github.com/NixOS/nixpkgs/pull/596203
-    nixpkgs-ty.url = "github:ddogfoodd/nixpkgs/update-ty";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";

@@ -10,7 +10,6 @@ let
   cfg = config.scottylabs.python;
   inherit (config.scottylabs) root;
   project = if cfg.dir == "." then root else "${root}/${cfg.dir}";
-  ty = kennelInputs.nixpkgs-ty.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ty;
 
   # every locked dependency group so ty and pytest see the dev tools
   devEnv =
@@ -149,7 +148,7 @@ in
       };
       ty = {
         enable = true;
-        package = ty;
+        package = pkgs.ty;
         pass_filenames = false;
         settings.error = [
           "unsound-return"

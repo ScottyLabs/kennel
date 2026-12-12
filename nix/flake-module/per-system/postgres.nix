@@ -1,4 +1,3 @@
-kennelInputs:
 {
   lib,
   config,
@@ -10,13 +9,7 @@ let
   cfg = config.scottylabs.postgres;
   projectName = config.scottylabs.project.name;
   package = pkgs.postgresql_19;
-  extensions = package.pkgs // {
-    inherit
-      (kennelInputs.nixpkgs-pg_jsonschema.legacyPackages.${pkgs.stdenv.hostPlatform.system}.postgresql_19.pkgs
-      )
-      pg_jsonschema
-      ;
-  };
+  extensions = package.pkgs;
   postgres = package.withPackages (_: cfg.extensions extensions);
 
   sqlNames = {
