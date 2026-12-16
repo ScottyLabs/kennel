@@ -352,12 +352,6 @@ in
 
     services.caddy = {
       enable = true;
-      globalConfig = ''
-        # TODO: https://git.cmu.dev/ScottyLabs/infrastructure/issues/47
-        servers {
-          protocols h1 h2
-        }
-      '';
       virtualHosts.${cfg.domain}.extraConfig = ''
         reverse_proxy 127.0.0.1:${toString cfg.api.port}
       '';
