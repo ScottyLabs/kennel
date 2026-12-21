@@ -45,6 +45,7 @@ kennelInputs:
   config._module.args.helpers = import ../../lib {
     inherit pkgs kennelInputs;
     rustCheckSetup = config.scottylabs.rust.checkSetup;
+    rustBuild = config.scottylabs.rust.build;
     rustToolchain = config.scottylabs.rust.toolchain;
   };
 }

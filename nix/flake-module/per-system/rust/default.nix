@@ -41,6 +41,38 @@ let
     import ../../../lib/build-rust-service/clippy-lints.nix
   );
 
+  cargoSettings.profile.dev.package = lib.genAttrs cfg.cranelift.excludePackages (_: {
+    codegen-backend = "llvm";
+  });
+
+  build = {
+    env = {
+      CARGO_PROFILE_DEV_DEBUG = "0";
+      CARGO_UNSTABLE_CODEGEN_BACKEND = "true";
+      CARGO_UNSTABLE_FEATURE_UNIFICATION = "true";
+      CARGO_RESOLVER_FEATURE_UNIFICATION = "workspace";
+      CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
+      CARGO_PROFILE_DEV_TRIM_PATHS = "all";
+      CARGO_PROFILE_RELEASE_TRIM_PATHS = "all";
+      RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
+      RUSTDOCFLAGS = rustFlags;
+    }
+    // lib.optionalAttrs hostPlatform.isLinux {
+      "CARGO_TARGET_${hostPlatform.rust.cargoEnvVarTarget}_LINKER" = lib.getExe pkgs.clang;
+    };
+
+    nativeBuildInputs =
+      if hostPlatform.isLinux then
+        [
+          pkgs.wild
+          pkgs.clang
+        ]
+      else
+        [ pkgs.llvmPackages.bintools ];
+
+    cargoConfig = (pkgs.formats.toml { }).generate "cargo-config.toml" cargoSettings;
+  };
+
   # stop cargo from building outside the dev shell
   requireDevShell = pkgs.writeShellApplication {
     name = "require-dev-shell";
@@ -53,14 +85,13 @@ let
     '';
   };
 
-  cargoConfig = (pkgs.formats.toml { }).generate "cargo-config.toml" {
-    # overridden by RUSTC_WRAPPER (sccache) inside the shell
-    build.rustc-wrapper = lib.getExe requireDevShell;
-
-    profile.dev.package = lib.genAttrs cfg.cranelift.excludePackages (_: {
-      codegen-backend = "llvm";
-    });
-  };
+  shellCargoConfig = (pkgs.formats.toml { }).generate "cargo-config.toml" (
+    cargoSettings
+    // {
+      # overridden by RUSTC_WRAPPER (sccache) inside the shell
+      build.rustc-wrapper = lib.getExe requireDevShell;
+    }
+  );
 
   astGrepConfig = (pkgs.formats.yaml { }).generate "sgconfig.yml" {
     ruleDirs = [ "${./ast-grep}" ];
@@ -115,6 +146,14 @@ in
       description = "The Rust toolchain for the dev shell and `buildRustService`";
     };
 
+    build = lib.mkOption {
+      type = lib.types.attrs;
+      default = build;
+      readOnly = true;
+      internal = true;
+      description = "Environment, linker packages, and cargo config shared by the dev shell and `buildRustService`";
+    };
+
     checkSetup = {
       setup = lib.mkOption {
         type = lib.types.lines;
@@ -139,35 +178,18 @@ in
         sccache
         pkgs.cargo-nextest
       ]
-      ++ (
-        if hostPlatform.isLinux then
-          [
-            pkgs.wild
-            pkgs.clang
-          ]
-        else
-          [ pkgs.llvmPackages.bintools ]
-      )
+      ++ build.nativeBuildInputs
       ++ lib.optional hostPlatform.isDarwin pkgs.libiconv
       ++ cfg.nativeBuildInputs;
 
-      env = {
-        CARGO_PROFILE_DEV_DEBUG = "0";
-        CARGO_UNSTABLE_CODEGEN_BACKEND = "true";
+      env = build.env // {
         CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
-        CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
-        CARGO_PROFILE_DEV_TRIM_PATHS = "all";
-        RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
-        RUSTDOCFLAGS = rustFlags;
         RUST_LOG = "${builtins.replaceStrings [ "-" ] [ "_" ] projectName}=debug";
         RUSTC_WRAPPER = lib.getExe sccache;
         SCCACHE_BUCKET = "sccache";
         SCCACHE_CLIENT_SIDE = "1";
         SCCACHE_ENDPOINT = "https://s3.scottylabs.org";
         SCCACHE_REGION = "us-east-1";
-      }
-      // lib.optionalAttrs hostPlatform.isLinux {
-        "CARGO_TARGET_${hostPlatform.rust.cargoEnvVarTarget}_LINKER" = lib.getExe pkgs.clang;
       };
 
       exports = ''
@@ -188,7 +210,7 @@ in
         unset _ak
       '';
 
-      files.".cargo/config.toml" = cargoConfig;
+      files.".cargo/config.toml" = shellCargoConfig;
     };
 
     treefmt.programs.rustfmt = {

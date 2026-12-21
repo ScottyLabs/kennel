@@ -2,6 +2,7 @@
   pkgs,
   kennelInputs,
   rustCheckSetup,
+  rustBuild,
   rustToolchain,
 }:
 
@@ -19,6 +20,7 @@
     inherit pkgs;
     inherit (kennelInputs) crane;
     checkSetup = rustCheckSetup;
+    build = rustBuild;
     toolchain = rustToolchain;
   };
 

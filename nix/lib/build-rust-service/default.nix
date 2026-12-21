@@ -3,6 +3,7 @@
   crane,
   checkSetup,
   toolchain,
+  build,
 }:
 
 {
@@ -44,7 +45,7 @@ let
   isExtraSource =
     path: pkgs.lib.any (prefix: path == prefix || pkgs.lib.hasPrefix "${prefix}/" path) extraPrefixes;
 
-  commonArgs = {
+  commonArgs = build.env // {
     src = pkgs.lib.cleanSourceWith {
       src = scopedSrc;
       filter = path: type: craneLib.filterCargoSources path type || isExtraSource (toString path);
@@ -52,8 +53,12 @@ let
     pname = if pname != null then pname else fromToml.pname;
     version = if version != null then version else fromToml.version;
     strictDeps = true;
-    inherit nativeBuildInputs buildInputs;
+    nativeBuildInputs = nativeBuildInputs ++ build.nativeBuildInputs;
+    inherit buildInputs;
     cargoExtraArgs = buildArgs.cargoExtraArgs or "--locked";
+    postPatch = ''
+      install -Dm644 ${build.cargoConfig} .cargo/config.toml
+    '';
   };
 
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;
@@ -61,7 +66,6 @@ let
   # cargo-mutants builds the dev profile, keep deps cached across commits
   mutantsArgs = commonArgs // {
     CARGO_PROFILE = "";
-    CARGO_PROFILE_DEV_DEBUG = "0";
   };
   mutantsArtifacts = craneLib.buildDepsOnly mutantsArgs;
 
@@ -89,9 +93,7 @@ package
         commonArgs
         // {
           inherit cargoArtifacts;
-          cargoClippyExtraArgs =
-            "--all-targets -- --deny warnings"
-            + pkgs.lib.concatMapStrings (lint: " --deny ${lint}") (import ./clippy-lints.nix);
+          cargoClippyExtraArgs = "--all-targets -- --deny warnings";
         }
       );
       test = craneLib.cargoNextest (
@@ -99,7 +101,7 @@ package
         // testArgs
         // {
           inherit cargoArtifacts;
-          nativeBuildInputs = nativeBuildInputs ++ checkSetup.nativeBuildInputs;
+          nativeBuildInputs = commonArgs.nativeBuildInputs ++ checkSetup.nativeBuildInputs;
           cargoNextestExtraArgs = "--no-tests=pass";
         }
       );
@@ -119,7 +121,7 @@ package
         cargoArtifacts = mutantsArtifacts;
         pnameSuffix = "-mutants";
         nativeBuildInputs =
-          nativeBuildInputs
+          commonArgs.nativeBuildInputs
           ++ checkSetup.nativeBuildInputs
           ++ [
             pkgs.cargo-mutants
