@@ -68,7 +68,7 @@ in
           cp -r ${
             pnpmLib.mkNodeModules {
               name = "${config.scottylabs.project.name}-${toString i}";
-              src = root + "/${dir}";
+              src = /. + builtins.unsafeDiscardStringContext "${root}/${dir}";
             }
           }/. ${lib.escapeShellArg dir}/
           find ${lib.escapeShellArg dir} -name node_modules -type d -prune -exec chmod -R u+w {} +

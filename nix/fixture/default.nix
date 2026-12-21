@@ -7,7 +7,7 @@
 (inputs.flake-parts.lib.mkFlake
   {
     inputs = inputs // {
-      self.outPath = ./.;
+      self.outPath = "${./.}";
     };
   }
   {
