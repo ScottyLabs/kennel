@@ -28,7 +28,7 @@ impl<'a> DeployRequestRepository<'a> {
                 model.status = Set("pending".to_string());
                 model.failure_stage = Set(None);
             }
-            model.updated_at = Set(chrono::Utc::now());
+            model.updated_at = Set(::time::OffsetDateTime::now_utc());
             model.update(self.db).await
         } else {
             let model = deploy_requests::ActiveModel {
@@ -37,8 +37,8 @@ impl<'a> DeployRequestRepository<'a> {
                 branch: Set(branch.to_string()),
                 commit_sha: Set(commit_sha.to_string()),
                 status: Set("pending".to_string()),
-                created_at: Set(chrono::Utc::now()),
-                updated_at: Set(chrono::Utc::now()),
+                created_at: Set(::time::OffsetDateTime::now_utc()),
+                updated_at: Set(::time::OffsetDateTime::now_utc()),
                 failure_stage: Set(None),
             };
             model.insert(self.db).await
@@ -87,7 +87,7 @@ impl<'a> DeployRequestRepository<'a> {
 
         model.status = Set(status.to_string());
         model.failure_stage = Set(stage.map(|s| s.as_str().to_string()));
-        model.updated_at = Set(chrono::Utc::now());
+        model.updated_at = Set(::time::OffsetDateTime::now_utc());
 
         model.update(self.db).await?;
         Ok(())

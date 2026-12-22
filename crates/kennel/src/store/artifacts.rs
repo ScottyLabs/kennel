@@ -25,7 +25,7 @@ impl<'a> ArtifactRepository<'a> {
 
             let mut model: artifacts::ActiveModel = existing.into();
             model.store_path = Set(store_path.to_string());
-            model.created_at = Set(chrono::Utc::now());
+            model.created_at = Set(::time::OffsetDateTime::now_utc());
             return model.update(self.db).await;
         }
 
@@ -35,7 +35,7 @@ impl<'a> ArtifactRepository<'a> {
             branch: Set(branch.to_string()),
             commit_sha: Set(commit_sha.to_string()),
             store_path: Set(store_path.to_string()),
-            created_at: Set(chrono::Utc::now()),
+            created_at: Set(::time::OffsetDateTime::now_utc()),
         }
         .insert(self.db)
         .await

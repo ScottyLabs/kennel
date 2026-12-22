@@ -14,8 +14,8 @@ pub struct Model {
     pub branch: String,
     pub commit_sha: String,
     pub status: String,
-    pub created_at: DateTimeUtc,
-    pub updated_at: DateTimeUtc,
+    pub created_at: TimeDateTimeWithTimeZone,
+    pub updated_at: TimeDateTimeWithTimeZone,
     #[sea_orm(column_type = "Text", nullable)]
     pub failure_stage: Option<String>,
 }

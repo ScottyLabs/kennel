@@ -14,7 +14,7 @@ in
   options.scottylabs.ios.enable = lib.mkOption {
     type = lib.types.bool;
     default = false;
-    description = "Add [xtool](https://xtool.sh), Swift, and libimobiledevice for building iOS apps on Linux";
+    description = "Add [xtool](https://xtool.sh/documentation/xtool/), Swift, and libimobiledevice for building iOS apps on Linux";
   };
 
   config = lib.mkIf cfg.enable {

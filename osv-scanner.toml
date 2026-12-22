@@ -7,5 +7,9 @@ id = "RUSTSEC-2026-0387"
 reason = "crypto-bigint 0.5 backs only the NIST and X448 curves under secretspec's key generator, which makes Ed25519, Curve25519 and RSA keys"
 
 [[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+reason = "sea-orm-migration enables sea-orm's default with-chrono"
+
+[[IgnoredVulns]]
 id = "RUSTSEC-2026-0459"
 reason = "the bundled SQLite opens only kennel's own database, and sqlx-sqlite 0.9 caps libsqlite3-sys below the fixed 0.39"

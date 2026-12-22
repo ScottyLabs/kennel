@@ -9,6 +9,6 @@ sea-orm = { version = "2.0.4", features = [
   "sqlx-sqlite",
   "runtime-tokio",
   "with-json",
-  "with-chrono",
+  "with-time",
 ] }
 serde = { version = "1.0.228", features = ["derive"] }

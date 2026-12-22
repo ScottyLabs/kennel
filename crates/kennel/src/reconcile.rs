@@ -2,7 +2,6 @@ use crate::caddy::CaddyClient;
 use crate::systemd::SystemdClient;
 use crate::teardown::teardown_deployment;
 use crate::{AppState, deploy};
-use chrono::Utc;
 use kennel_provision::ResourceProvider;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -57,11 +56,8 @@ pub async fn run_once(state: &AppState) -> anyhow::Result<()> {
 
                 // nixbot may still be uploading the artifact to the cache
                 let waiting = stage == deploy::FailureStage::Fetch
-                    && Utc::now() - artifact.created_at
-                        < chrono::Duration::from_std(
-                            kennel_config::constants::ARTIFACT_FETCH_GRACE,
-                        )
-                        .unwrap_or_default();
+                    && ::time::OffsetDateTime::now_utc() - artifact.created_at
+                        < kennel_config::constants::ARTIFACT_FETCH_GRACE;
                 if waiting {
                     tracing::info!(request_id = %request.id, error = %e, "artifact not in the binary cache yet");
                     continue;
@@ -82,8 +78,8 @@ pub async fn run_once(state: &AppState) -> anyhow::Result<()> {
 
     // Expire non-production deployments older than the expiry threshold
     let all_deployments = state.store.deployments().list_all().await?;
-    let expiry_cutoff =
-        Utc::now() - chrono::Duration::days(kennel_config::constants::DEPLOYMENT_EXPIRY_DAYS);
+    let expiry_cutoff = ::time::OffsetDateTime::now_utc()
+        - ::time::Duration::days(kennel_config::constants::DEPLOYMENT_EXPIRY_DAYS);
     for deployment in &all_deployments {
         let env = kennel_config::Environment::from_branch(&deployment.branch);
         if !matches!(

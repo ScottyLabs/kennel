@@ -24,8 +24,8 @@ pub struct Model {
     pub spa: bool,
     pub unit_name: Option<String>,
     pub port: Option<i64>,
-    pub created_at: DateTimeUtc,
-    pub updated_at: DateTimeUtc,
+    pub created_at: TimeDateTimeWithTimeZone,
+    pub updated_at: TimeDateTimeWithTimeZone,
     pub config_store_path: Option<String>,
 }
 

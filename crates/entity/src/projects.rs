@@ -13,7 +13,7 @@ pub struct Model {
     pub repo_url: String,
     pub repo_type: String,
     pub default_branch: String,
-    pub created_at: DateTimeUtc,
+    pub created_at: TimeDateTimeWithTimeZone,
     #[sea_orm(column_type = "Text", nullable)]
     pub owner: Option<String>,
     #[sea_orm(column_type = "Text", nullable)]

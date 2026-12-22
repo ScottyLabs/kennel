@@ -162,10 +162,11 @@ async fn teardown_branch(
     if let Some(pr_number) = crate::forgejo::pr_number_from_branch(branch)
         && let Some(owner) = project.owner.as_deref()
     {
-        let body = format!(
-            "### Kennel Deployments\n\nTorn down at {}.\n",
-            chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC")
-        );
+        let torn_down_at =
+            ::time::OffsetDateTime::now_utc().format(::time::macros::format_description!(
+                "[year]-[month]-[day] [hour]:[minute]:[second] UTC"
+            ))?;
+        let body = format!("### Kennel Deployments\n\nTorn down at {torn_down_at}.\n");
         if let Err(e) = state
             .forgejo
             .upsert_pr_comment(owner, &project.name, pr_number, &body)

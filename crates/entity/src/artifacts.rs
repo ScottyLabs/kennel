@@ -15,7 +15,7 @@ pub struct Model {
     #[sea_orm(unique_key = "idx_artifacts_project_branch_commit")]
     pub commit_sha: String,
     pub store_path: String,
-    pub created_at: DateTimeUtc,
+    pub created_at: TimeDateTimeWithTimeZone,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

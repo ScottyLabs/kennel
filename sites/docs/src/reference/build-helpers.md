@@ -272,7 +272,7 @@ helpers.buildAndroidApp {
 
 ## `buildIosApp`
 
-Builds a Capacitor app for the iOS simulator with [xtool](https://xtool.sh), from the Xcode project in `<app>/ios/App`. Xcode must be in the builder's Nix store; without it, the build fails with steps to add it.
+Builds a Capacitor app for the iOS simulator with [xtool](https://xtool.sh/documentation/xtool/), from the Xcode project in `<app>/ios/App`. Xcode must be in the builder's Nix store; without it, the build fails with steps to add it.
 
 Takes the arguments of `buildAndroidApp` except `gradleDeps`, plus:
 

@@ -7,7 +7,6 @@ license.workspace = true
 [dependencies]
 anyhow = "1.0.102"
 axum = "0.8.8"
-chrono = "0.4.44"
 entity = { version = "0.1.0", path = "../entity" }
 futures-util = "0.3.32"
 hex = "0.4.3"
@@ -20,7 +19,7 @@ sea-orm = { version = "2.0.4", features = [
   "sqlx-sqlite",
   "runtime-tokio",
   "with-json",
-  "with-chrono",
+  "with-time",
   "with-uuid",
 ] }
 sea-orm-migration = { version = "2.0.4", features = [
@@ -34,6 +33,7 @@ secretspec = { git = "https://github.com/cachix/secretspec", rev = "eb5abfbc26c7
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
 sha2 = "0.11.0"
+time = { version = "0.3.55", features = ["formatting", "macros"] }
 tokio = { version = "1.51.1", features = ["full"] }
 tokio-util = { version = "0.7.18", features = ["rt", "io"] }
 toml = "1.2.1"
