@@ -133,7 +133,14 @@ in
           gitleaks.enable = true;
           shellcheck.enable = true;
           editorconfig-checker.enable = cfg.editorconfig.enable;
-          commitizen.enable = cfg.conventionalCommits.enable;
+          commitizen = {
+            enable = cfg.conventionalCommits.enable;
+            # TODO: https://github.com/NixOS/nixpkgs/pull/596739
+            package = pkgs.commitizen.overridePythonAttrs (old: {
+              pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "deprecated" ];
+              disabledTests = (old.disabledTests or [ ]) ++ [ "test_breaking_change_content_v1_beta" ];
+            });
+          };
 
           # TODO: https://github.com/cachix/git-hooks.nix/issues/728
           taplo-check = {
