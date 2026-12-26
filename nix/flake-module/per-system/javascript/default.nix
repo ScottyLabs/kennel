@@ -39,7 +39,10 @@ in
 
     treefmt.programs.oxfmt = {
       enable = true;
-      excludes = [ "*.md" ];
+      excludes = [
+        "*.md"
+        "*pnpm-lock.yaml"
+      ];
     };
 
     pre-commit.settings.hooks = {
