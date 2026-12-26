@@ -46,7 +46,14 @@ in
         ${lib.getExe pkgs.osv-scanner} scan source . || rc=$?
         [ "$rc" -eq 0 ] || [ "$rc" -eq 128 ]
       '';
-      semgrep = "${lib.getExe' pkgs.semgrep "semgrep"} --config auto --error --exclude .forgejo .";
+      semgrep =
+        let
+          # TODO: https://github.com/NixOS/nixpkgs/pull/607363
+          package = pkgs.semgrep.overridePythonAttrs (old: {
+            pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "tomli" ];
+          });
+        in
+        "${lib.getExe' package "semgrep"} --config auto --error --exclude .forgejo .";
     }
     (lib.mkIf (cfg.vulnix.enable && cfg.vulnix.packages != { }) {
       vulnix = "${lib.getExe pkgs.vulnix} --closure ${
