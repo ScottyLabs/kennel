@@ -28,17 +28,16 @@ Nix-store files carry epoch modification times, so a frozen `Last-Modified` stra
 
 ## HTTP API
 
-Kennel exposes a small set of HTTP endpoints alongside the webhook receiver:
+Kennel has the following HTTP endpoints:
 
-| Method | Path | Purpose |
-| -- | -- | -- |
-| POST | `/webhook` | Git push and pull request events from Forgejo, HMAC-verified. |
-| POST | `/nixbot` | nixbot's post-build reports, a form with `project`, `attr`, `branch`, `revision`, `pr_number`, and `out_path`, authenticated with a bearer token. Attributes other than `checks.<system>.kennel` are ignored. |
-| GET | `/metrics` | Prometheus exposition: `kennel_deploy_requests{status=...}`, `kennel_deployments`, `kennel_projects`, and `kennel_deploy_failures{stage=...}` gauges. |
-| GET | `/deployments/:id/health` | JSON: `active`, `active_state`, `sub_state`, `result`, `active_enter_usec`, `n_restarts`, and `app_healthy` (a live probe of the service's `/api/health`) from the unit's D-Bus properties. |
-| GET | `/projects/:project/branches/:branch` | JSON: the branch's deploy `request` and its `deployments`, typed in `kennel_config::api`. |
-
-The endpoints other than `/webhook` and `/nixbot` are unauthenticated and read-only.
+| Method | Path | Authentication | Purpose |
+| -- | -- | -- | -- |
+| POST | `/webhook` | HMAC signature | Receives push and pull request events from Forgejo. |
+| POST | `/nixbot` | Bearer token | Receives finished builds from nixbot. |
+| GET | `/metrics` | None | Prometheus metrics for deploy requests, deployments, projects, and deploy failures. |
+| GET | `/targets` | None | Custom domains to monitor, as [Prometheus targets](https://prometheus.io/docs/prometheus/latest/http_sd/). |
+| GET | `/deployments/:id/health` | None | Shows if a service is running and passing its health check. |
+| GET | `/projects/:project/branches/:branch` | None | Lists what's deployed from a branch. |
 
 `kennel_deploy_failures` is the number of deploy requests currently marked failed, with a `stage` label for where the deploy stopped:
 
