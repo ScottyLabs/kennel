@@ -136,6 +136,7 @@ in
             name = "nib";
             entry = "${lib.getExe kennelInputs.nib.packages.${system}.default} check";
             files = "\\.nix$";
+            excludes = [ "^\\.tack/default\\.nix$" ];
             language = "system";
           };
           gitleaks.enable = true;
