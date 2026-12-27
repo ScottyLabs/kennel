@@ -59,18 +59,25 @@
         "type": "github"
       }
     },
-    "crane_2": {
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "nib",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
       "locked": {
-        "lastModified": 1780532242,
-        "narHash": "sha256-D+BsdpxmtUwtqGoY0IXPhHgTlmqgcZKCEo1oMyn7ep0=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "59a82a1222dd3b2080b5cc52a1a2e8d5f1b77f37",
+        "lastModified": 1797112326,
+        "narHash": "sha256-0ncpjIJXktcXMzmo7vffIra7C3X6xG5gl9mcfq9o7Yk=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "2d8b7ddf13dbde7c672784fb3dc9dce9f7adf9a7",
         "type": "github"
       },
       "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
+        "owner": "nix-community",
+        "repo": "fenix",
         "type": "github"
       }
     },
@@ -154,22 +161,45 @@
     },
     "mobile-apps": {
       "inputs": {
-        "nixpkgs-xtool": "nixpkgs-xtool",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
         "treefmt-nix": [
           "treefmt-nix"
         ]
       },
       "locked": {
-        "lastModified": 1795419671,
-        "narHash": "sha256-6lXDUh3OwDYt5kAB+e/hLxCUDWgnkc6aF1QIxUSvuCo=",
+        "lastModified": 1798335664,
+        "narHash": "sha256-k6OpAole6lU35NEYbn+EY3VDMnKz9+n8Je/eUDAPrsA=",
         "owner": "ap-1",
         "repo": "mobile-apps.nix",
-        "rev": "dc4729c8d03a3856b586ad96b896614b1b204922",
+        "rev": "0aaf08fea93123a4969730f8609eae990d4d1f01",
         "type": "github"
       },
       "original": {
         "owner": "ap-1",
         "repo": "mobile-apps.nix",
+        "type": "github"
+      }
+    },
+    "nib": {
+      "inputs": {
+        "fenix": "fenix",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798296505,
+        "narHash": "sha256-eyqIrHWf6j3uacTvG+H4qMEK+w+AE1imJaZffVfuagw=",
+        "owner": "manic-systems",
+        "repo": "nib",
+        "rev": "9d0c986f5d7d4f8943df9d307fe709453611759d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "repo": "nib",
         "type": "github"
       }
     },
@@ -221,22 +251,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-xtool": {
-      "locked": {
-        "lastModified": 1795262791,
-        "narHash": "sha256-oKifJGgefGyDCCG/0QENDVySgLDey/CC4vZ+XnypaSs=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c3b998651c54ff8237b32d2e82055d372d76f140",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c3b998651c54ff8237b32d2e82055d372d76f140",
-        "type": "github"
-      }
-    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -285,7 +299,9 @@
     },
     "ricochet": {
       "inputs": {
-        "crane": "crane_2",
+        "crane": [
+          "crane"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -313,6 +329,7 @@
         "git-hooks": "git-hooks",
         "importPnpmLock": "importPnpmLock",
         "mobile-apps": "mobile-apps",
+        "nib": "nib",
         "nixpkgs": "nixpkgs",
         "nixpkgs-sccache": "nixpkgs-sccache",
         "nixpkgs-tsrs": "nixpkgs-tsrs",
@@ -322,6 +339,23 @@
         "rust-overlay": "rust-overlay",
         "treefmt-nix": "treefmt-nix",
         "uv2nix": "uv2nix"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796950381,
+        "narHash": "sha256-BbR8+M4xH/fu1OZJQW9wHql+CHuAbvLMK/ha11Y3keE=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "271bcc0ad9d89541511fbd9288e8a613b53bafc5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "rust-overlay": {

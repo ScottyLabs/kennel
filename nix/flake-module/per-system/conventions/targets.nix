@@ -17,12 +17,12 @@ let
     ) kinds;
 
   service =
-    at: _: service:
+    at: _: target:
     lib.optional (
-      !service.package.meta ? mainProgram
+      !target.package.meta ? mainProgram
     ) "${at}: set package.meta.mainProgram to the binary kennel should start"
     ++ map (variable: "${at}.env: remove ${variable} (set by kennel)") (
-      lib.intersectLists injected (lib.attrNames service.env)
+      lib.intersectLists injected (lib.attrNames target.env)
     );
 
   hostname =

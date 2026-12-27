@@ -17,7 +17,10 @@
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";
-      inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
 
     flake-parts = {
@@ -42,9 +45,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ricochet = {
       url = "git+https://codeberg.org/anish/ricochet";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        crane.follows = "crane";
+      };
     };
 
     pyproject-nix = {

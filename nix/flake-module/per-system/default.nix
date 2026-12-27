@@ -1,7 +1,7 @@
 kennelInputs: [
   (import ./core.nix kennelInputs)
   (import ./shell.nix kennelInputs)
-  ./hooks.nix
+  (import ./hooks.nix kennelInputs)
   ./processes.nix
   ./kennel.nix
   ./checks.nix

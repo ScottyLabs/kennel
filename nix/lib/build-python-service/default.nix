@@ -11,9 +11,9 @@
   python ? pkgs.python3,
   sourcePreference ? "wheel",
   # Pick the locked dependency closure to install from the loaded workspace
-  selectDeps ? (ws: ws.deps.default),
+  selectDeps ? ws: ws.deps.default,
   # Applied last, to supply system libs or build tools uv2nix can't infer
-  overrides ? (_final: _prev: { }),
+  overrides ? _final: _prev: { },
 }:
 
 let

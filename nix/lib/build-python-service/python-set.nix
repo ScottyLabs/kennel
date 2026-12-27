@@ -11,7 +11,7 @@
   python ? pkgs.python3,
   sourcePreference ? "wheel",
   # Applied last, to supply system libs or build tools uv2nix can't infer
-  overrides ? (_final: _prev: { }),
+  overrides ? _final: _prev: { },
 }:
 
 let

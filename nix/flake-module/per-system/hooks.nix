@@ -1,3 +1,4 @@
+kennelInputs:
 {
   lib,
   config,
@@ -130,11 +131,18 @@ in
           treefmt.enable = true;
           statix.enable = true;
           deadnix.enable = true;
+          nib = {
+            enable = true;
+            name = "nib";
+            entry = "${lib.getExe kennelInputs.nib.packages.${system}.default} check";
+            files = "\\.nix$";
+            language = "system";
+          };
           gitleaks.enable = true;
           shellcheck.enable = true;
           editorconfig-checker.enable = cfg.editorconfig.enable;
           commitizen = {
-            enable = cfg.conventionalCommits.enable;
+            inherit (cfg.conventionalCommits) enable;
             # TODO: https://github.com/NixOS/nixpkgs/pull/596739
             package = pkgs.commitizen.overridePythonAttrs (old: {
               pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "deprecated" ];
