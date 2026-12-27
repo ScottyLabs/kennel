@@ -53,6 +53,7 @@ let
     ./secretspec.nix
     ./local.nix
     ./targets.nix
+    ./docs.nix
     ./cache.nix
     ./ci.nix
     ./postgres.nix

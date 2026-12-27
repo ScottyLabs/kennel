@@ -118,6 +118,10 @@ Custom domains that are not already in use must first have their Cloudflare Zone
 
 If `customDomain` is an apex domain like `example.org`, kennel also redirects `www.example.org` to it.
 
+### Documentation
+
+Every project must have a [Zensical](https://zensical.org) site in `sites/docs`. Kennel builds it and serves it at `docs.<project>.scottylabs.org`. Run `docs` in the dev shell to preview it.
+
 ### Health checks
 
 Every backend service must expose a `GET /api/health` endpoint that returns HTTP `200` once it is ready to accept traffic. After starting a service, kennel polls this endpoint every 2 seconds for up to 60 seconds, holding back traffic until it returns `200`. If it has not passed by then, the deployment is marked failed and the public domain is never routed to it. Static sites have no health endpoint and are exempt.

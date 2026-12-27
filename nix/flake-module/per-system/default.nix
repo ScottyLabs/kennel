@@ -4,6 +4,7 @@ kennelInputs: [
   (import ./hooks.nix kennelInputs)
   ./processes.nix
   ./kennel.nix
+  ./docs.nix
   ./checks.nix
   ./conventions
   ./secrets.nix

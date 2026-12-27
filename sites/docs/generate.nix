@@ -1,4 +1,4 @@
-# Zensical source tree with the options references generated from module declarations, pulled into the reference pages as snippets
+# Options references generated from module declarations, pulled into the reference pages as snippets
 {
   pkgs,
   helpers,
@@ -29,17 +29,8 @@ let
     inherit repoUrl;
   };
 in
-rec {
-  generated = pkgs.runCommand "kennel-docs-generated" { } ''
-    mkdir $out
-    cp ${flakeOptionsMd} $out/flake-options.md
-    cp ${nixosOptionsMd} $out/nixos-module.md
-  '';
-
-  src = pkgs.runCommand "kennel-docs-src" { } ''
-    cp -r ${./.} $out
-    chmod -R u+w $out
-    mkdir -p $out/src/reference/generated
-    cp ${generated}/*.md $out/src/reference/generated/
-  '';
-}
+pkgs.runCommand "kennel-options-reference" { } ''
+  mkdir $out
+  cp ${flakeOptionsMd} $out/flake-options.md
+  cp ${nixosOptionsMd} $out/nixos-module.md
+''

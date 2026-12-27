@@ -1,0 +1,3 @@
+[project]
+site_name = "Fixture"
+docs_dir = "src"

@@ -37,17 +37,5 @@
     buildIosApp
     ;
 
-  buildZensical =
-    {
-      src,
-      name ? "docs",
-    }:
-    pkgs.runCommand name { nativeBuildInputs = [ pkgs.zensical ]; } ''
-      cp -r --no-preserve=mode ${src} project
-      cd project
-      zensical build
-      cp -r site "$out"
-    '';
-
   buildOptionsDoc = import ./options-doc.nix { inherit pkgs; };
 }

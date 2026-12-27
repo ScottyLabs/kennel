@@ -131,8 +131,6 @@
             version = "0.1.0";
             buildArgs.cargoExtraArgs = "--locked -p kennel";
           };
-
-          docsGen = import ./sites/docs/generate.nix { inherit pkgs helpers inputs; };
         in
         {
           scottylabs = {
@@ -140,20 +138,17 @@
             rust.enable = true;
             sqlite.enable = true;
 
+            docs.generated."src/reference/generated" = import ./sites/docs/generate.nix {
+              inherit pkgs helpers inputs;
+            };
+
             shell = {
-              packages = [
-                pkgs.sea-orm-cli
-                pkgs.zensical
-              ];
+              packages = [ pkgs.sea-orm-cli ];
               scripts = {
                 server = "cargo run -p kennel";
                 migration = ''sea-orm-cli migrate generate "$1" -d crates/migration'';
                 migrate = ''DATABASE_URL="sqlite://$DATABASE_PATH?mode=rwc" sea-orm-cli migrate up -d crates/migration'';
                 generate-entities = ''DATABASE_URL="sqlite://$DATABASE_PATH" sea-orm-cli generate entity -o crates/entity/src --with-serde both --lib'';
-                docs = ''
-                  nix build .#docs-options --out-link sites/docs/src/reference/generated
-                  cd sites/docs && zensical serve
-                '';
               };
             };
           };
@@ -164,18 +159,9 @@
             "sites/docs/src/reference/nixos-module.md"
           ];
 
-          sites.docs = {
-            package = helpers.buildZensical {
-              inherit (docsGen) src;
-              name = "kennel-docs";
-            };
-            customDomain = "docs.kennel.scottylabs.org";
-          };
-
           packages = {
             inherit kennel;
             default = kennel;
-            docs-options = docsGen.generated;
           };
 
           checks = pkgs.lib.mapAttrs' (name: pkgs.lib.nameValuePair "fixture-${name}") (
