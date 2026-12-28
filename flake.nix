@@ -13,7 +13,7 @@
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/747a6dcc15894517e3037e4a1f6f6e3457fa1712";
     # TODO: https://github.com/NixOS/nixpkgs/pull/601084
-    nixpkgs-sccache.url = "github:ap-1/nixpkgs/1371bc77b6bcbfcff46b1021bf0b99eee96affe2";
+    nixpkgs-sccache.url = "github:ap-1/nixpkgs/6b70d204de0d00e673ecea4854453b7cffe8e0e4";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";
