@@ -14,6 +14,8 @@
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/747a6dcc15894517e3037e4a1f6f6e3457fa1712";
     # TODO: https://github.com/NixOS/nixpkgs/pull/605880
     nixpkgs-oxfmt.url = "github:ap-1/nixpkgs/9742a67c609b47c750c22e589aa444a5e6220eb9";
+    # TODO: https://github.com/NixOS/nixpkgs/pull/609808
+    nixpkgs-mold.url = "github:ap-1/nixpkgs/0dcb03308c2ac40d637fff2d0add02a2eb23ad97";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";

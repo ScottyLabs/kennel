@@ -26,9 +26,10 @@ let
     ];
   };
 
-  # TODO: https://github.com/rui314/mold/tree/main/macho
-  linkerFlags =
-    if hostPlatform.isLinux then "-C link-arg=-fuse-ld=wild" else "-C link-arg=-fuse-ld=lld";
+  mold =
+    pkgs.callPackage "${kennelInputs.nixpkgs-mold}/pkgs/by-name/mo/mold-unwrapped/package.nix"
+      { };
+  linkerFlags = "-C link-arg=-fuse-ld=${if hostPlatform.isLinux then "wild" else "mold"}";
 
   # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/pull/1749
   rustFlags =
@@ -73,7 +74,7 @@ let
           pkgs.clang
         ]
       else
-        [ pkgs.llvmPackages.bintools ];
+        [ mold ];
 
     cargoConfig = (pkgs.formats.toml { }).generate "cargo-config.toml" cargoSettings;
   };
@@ -117,7 +118,8 @@ in
         Enable the Rust toolchain. Adds nightly Rust with
         [cranelift](https://github.com/rust-lang/rustc_codegen_cranelift),
         clippy, rustfmt, the [wild](https://github.com/davidlattimore/wild)
-        linker, and [sccache](https://github.com/mozilla/sccache). Runs clippy,
+        linker ([mold](https://github.com/rui314/mold) on macOS), and
+        [sccache](https://github.com/mozilla/sccache). Runs clippy,
         [cargo-nextest](https://nexte.st), [cargo-machete](https://github.com/bnjbvr/cargo-machete),
         [cargo-deny](https://embarkstudios.github.io/cargo-deny/), and kennel's
         [ast-grep](https://ast-grep.github.io) rules on every commit.

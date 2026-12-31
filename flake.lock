@@ -219,6 +219,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-mold": {
+      "locked": {
+        "lastModified": 1798721865,
+        "narHash": "sha256-/RFfvGR+WN5nOttVwMcQP2avkWReQbfCa6+eqsuRYpk=",
+        "owner": "ap-1",
+        "repo": "nixpkgs",
+        "rev": "0dcb03308c2ac40d637fff2d0add02a2eb23ad97",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ap-1",
+        "repo": "nixpkgs",
+        "rev": "0dcb03308c2ac40d637fff2d0add02a2eb23ad97",
+        "type": "github"
+      }
+    },
     "nixpkgs-oxfmt": {
       "locked": {
         "lastModified": 1797937886,
@@ -331,6 +347,7 @@
         "mobile-apps": "mobile-apps",
         "nib": "nib",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-mold": "nixpkgs-mold",
         "nixpkgs-oxfmt": "nixpkgs-oxfmt",
         "nixpkgs-tsrs": "nixpkgs-tsrs",
         "pyproject-build-systems": "pyproject-build-systems",
