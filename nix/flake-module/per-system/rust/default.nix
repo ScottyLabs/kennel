@@ -96,6 +96,12 @@ let
   astGrepConfig = (pkgs.formats.yaml { }).generate "sgconfig.yml" {
     ruleDirs = [ "${./ast-grep}" ];
   };
+
+  inherit (config.scottylabs) root;
+  denyConfig = import ../../../lib/build-rust-service/deny.nix {
+    inherit pkgs;
+    src = root;
+  };
 in
 {
   options.scottylabs.rust = {
@@ -108,8 +114,8 @@ in
         clippy, rustfmt, the [wild](https://github.com/davidlattimore/wild)
         linker, and [sccache](https://github.com/mozilla/sccache). Runs clippy,
         [cargo-nextest](https://nexte.st), [cargo-machete](https://github.com/bnjbvr/cargo-machete),
-        and kennel's [ast-grep](https://ast-grep.github.io) rules on every
-        commit.
+        [cargo-deny](https://embarkstudios.github.io/cargo-deny/), and kennel's
+        [ast-grep](https://ast-grep.github.io) rules on every commit.
       '';
     };
 
@@ -219,10 +225,11 @@ in
       package = toolchain;
     };
 
-    # buildRustService checks run these against cached dependencies
+    # buildRustService checks already run these against cached dependencies
     scottylabs.hooksCheck.skip = [
       "clippy"
       "cargo-nextest"
+      "cargo-deny"
     ];
 
     pre-commit.settings.hooks = {
@@ -232,7 +239,12 @@ in
           cargo = toolchain;
           clippy = toolchain;
         };
-        settings.offline = false;
+        files = "\\.(rs|toml)$";
+        settings = {
+          offline = false;
+          denyWarnings = true;
+          extraArgs = "--all-targets --config 'build.warnings=\"deny\"'";
+        };
       };
       cargo-nextest = {
         enable = true;
@@ -247,6 +259,14 @@ in
         name = "cargo-machete";
         entry = lib.getExe pkgs.cargo-machete;
         files = "Cargo\\.toml$";
+        pass_filenames = false;
+        language = "system";
+      };
+      cargo-deny = {
+        enable = builtins.pathExists (root + "/Cargo.toml");
+        name = "cargo-deny";
+        entry = "${lib.getExe pkgs.cargo-deny} --locked --config ${denyConfig} check bans licenses";
+        files = "(Cargo\\.(toml|lock)|deny\\.toml)$";
         pass_filenames = false;
         language = "system";
       };

@@ -21,8 +21,6 @@ let
   craneLib = (crane.mkLib pkgs).overrideToolchain toolchain;
   fromToml = craneLib.crateNameFromCargoToml { cargoToml = src + "/Cargo.toml"; };
 
-  hasDenyToml = builtins.pathExists (src + "/deny.toml");
-
   denyConfig = import ./deny.nix { inherit pkgs src; };
 
   scopedSrc =
@@ -37,7 +35,6 @@ let
             (src + "/Cargo.lock")
           ]
           ++ map (p: src + "/${p}") (paths ++ extraSources)
-          ++ pkgs.lib.optional hasDenyToml (src + "/deny.toml")
         );
       };
 
@@ -111,7 +108,7 @@ package
         // {
           cargoExtraArgs = "--locked";
           cargoDenyChecks = "bans licenses";
-          cargoDenyExtraArgs = "--offline" + pkgs.lib.optionalString (!hasDenyToml) " --config ${denyConfig}";
+          cargoDenyExtraArgs = "--offline --config ${denyConfig}";
         }
       );
     };

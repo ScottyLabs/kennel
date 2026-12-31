@@ -35,9 +35,13 @@ let
       [ ];
 
   defaults = builtins.fromTOML (builtins.readFile ./deny.toml);
+  projectConfig = src + "/deny.toml";
 in
-(pkgs.formats.toml { }).generate "deny.toml" (
-  lib.recursiveUpdate defaults {
-    licenses.allow = lib.unique (defaults.licenses.allow ++ projectLicenseIds ++ copyleftCompatible);
-  }
-)
+if builtins.pathExists projectConfig then
+  projectConfig
+else
+  (pkgs.formats.toml { }).generate "deny.toml" (
+    lib.recursiveUpdate defaults {
+      licenses.allow = lib.unique (defaults.licenses.allow ++ projectLicenseIds ++ copyleftCompatible);
+    }
+  )
