@@ -11,19 +11,13 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
-    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/747a6dcc15894517e3037e4a1f6f6e3457fa1712";
+    nixpkgs-tsrs.url = "github:ap-1/nixpkgs/0dfeed21b9835ad5f8c66c2d199973dec73db1ec";
     # TODO: https://github.com/NixOS/nixpkgs/pull/605880
     nixpkgs-oxfmt.url = "github:ap-1/nixpkgs/9742a67c609b47c750c22e589aa444a5e6220eb9";
     # TODO: https://github.com/NixOS/nixpkgs/pull/609808
     nixpkgs-mold.url = "github:ap-1/nixpkgs/0dcb03308c2ac40d637fff2d0add02a2eb23ad97";
 
-    mobile-apps = {
-      url = "github:ap-1/mobile-apps.nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
-    };
+    mobile-apps.url = "github:ap-1/mobile-apps.nix";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
