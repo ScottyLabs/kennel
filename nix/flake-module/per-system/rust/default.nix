@@ -54,7 +54,12 @@ let
       CARGO_PROFILE_DEV_CODEGEN_BACKEND = "cranelift";
       CARGO_PROFILE_DEV_TRIM_PATHS = "all";
       CARGO_PROFILE_RELEASE_TRIM_PATHS = "all";
-      RUSTFLAGS = rustFlags + " -Z unstable-options --jobs-frontend=8" + clippyDenyFlags;
+      RUSTFLAGS =
+        rustFlags
+        # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/issues/1718
+        + lib.optionalString hostPlatform.isAarch64 " -Z share-generics=no"
+        + " -Z unstable-options --jobs-frontend=8"
+        + clippyDenyFlags;
       RUSTDOCFLAGS = rustFlags;
     }
     // lib.optionalAttrs hostPlatform.isLinux {
