@@ -16,6 +16,6 @@ let
   ];
 in
 lib.optionals cfg.rust.enable (
-  map (file: "${file}: kennel ignores this file") toolchains
-  ++ map (file: "${file}: conflicts with kennel's .cargo/config.toml") cargoConfigs
+  map (file: "${file}: remove, kennel pins the toolchain") toolchains
+  ++ map (file: "${file}: remove, kennel configures cargo") cargoConfigs
 )

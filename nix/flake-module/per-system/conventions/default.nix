@@ -50,17 +50,16 @@ let
   };
 
   violations = lib.concatMap (file: import file context) [
+    ./required.nix
+    ./forbidden.nix
     ./secretspec.nix
     ./local.nix
     ./targets.nix
-    ./docs.nix
     ./cache.nix
-    ./ci.nix
     ./postgres.nix
-    ./javascript.nix
+    ./oxlint.nix
     ./deno.nix
     ./node.nix
-    ./rust.nix
   ];
 in
 {
