@@ -24,6 +24,13 @@ let
     ${pkgs.coreutils}/bin/mkdir -p "$SCOTTYLABS_STATE" "$SCOTTYLABS_RUNTIME"
   '';
 
+  prek = pkgs.writeShellApplication {
+    name = "prek";
+    text = ''
+      exec ${lib.getExe config.pre-commit.settings.package} --config "$SCOTTYLABS_ROOT/${config.pre-commit.settings.configPath}" "$@"
+    '';
+  };
+
   # the dev shell's environment, which pitchfork processes also start from
   environment = pkgs.writeText "scottylabs-environment.sh" ''
     source ${paths}
@@ -135,7 +142,7 @@ in
         ++ scripts
         ++ config.pre-commit.settings.enabledPackages
         ++ [
-          config.pre-commit.settings.package
+          prek
           kennelInputs.collar.packages.${pkgs.stdenv.hostPlatform.system}.collar
         ];
 

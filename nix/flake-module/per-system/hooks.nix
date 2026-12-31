@@ -142,7 +142,10 @@ in
         SKIP = lib.concatStringsSep "," cfg.hooksCheck.skip;
         # the sandbox has no system CA store for TLS clients built in tests
         SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-        preConfigure = cfg.hooksCheck.setup;
+        preConfigure = ''
+          mkdir -p .scottylabs
+          ${cfg.hooksCheck.setup}
+        '';
       });
     };
 
@@ -151,6 +154,7 @@ in
 
       settings = {
         package = pkgs.prek;
+        configPath = ".scottylabs/pre-commit-config.yaml";
 
         hooks = {
           treefmt.enable = true;

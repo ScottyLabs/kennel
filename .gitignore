@@ -1,6 +1,3 @@
-# Nix
-.pre-commit-config.yaml
-
 # Rust
 target/
 .cargo/*

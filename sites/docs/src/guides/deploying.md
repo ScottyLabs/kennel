@@ -47,7 +47,7 @@ Follow kennel's nixpkgs so that your builds can reuse the outputs other projects
 
 Load the shell with `nix develop`, which resolves your secrets from OpenBao on entry. If that fails, run the one-time [OpenBao setup](./secrets.md).
 
-The shell keeps its state (build caches, local databases) in `.scottylabs/` and links generated files such as `.pre-commit-config.yaml` into the checkout, adding each one to `.git/info/exclude`. Add a `.gitignore` for anything else local:
+You should also add a `.gitignore`:
 
 ```gitignore
 # Rust
@@ -60,6 +60,8 @@ rustc-ice-*.txt
 # OS
 .DS_Store
 ```
+
+The shell keeps its state (build caches, local databases) in `.scottylabs/` and links generated files such as `.cargo/config.toml` into the checkout. Those are already added to `.git/info/exclude`, so you don't have to repeat them in `.gitignore`.
 
 ## 2. Declare what to deploy
 

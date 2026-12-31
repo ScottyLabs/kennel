@@ -24,7 +24,6 @@ in
     scottylabs = {
       hooksCheck.setup = ''
         export OXLINT_TSGOLINT_PATH=${tsrsLint}
-        mkdir -p .scottylabs
         ln -s ${oxlint.bundle} .scottylabs/oxlint
       '';
 
