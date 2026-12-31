@@ -11,7 +11,6 @@ let
   projectName = config.scottylabs.project.name;
   inherit (pkgs.stdenv) hostPlatform;
   readOnlyKeyId = "GK86a1015b84fc446d260e66b9";
-  sccache = kennelInputs.nixpkgs-sccache.legacyPackages.${hostPlatform.system}.sccache;
 
   rustBin = kennelInputs.rust-overlay.lib.mkRustBin { } pkgs.buildPackages;
   # changing this rebuilds every Rust dependency in every project
@@ -175,7 +174,7 @@ in
     scottylabs.shell = {
       packages = [
         toolchain
-        sccache
+        pkgs.sccache
         pkgs.cargo-nextest
       ]
       ++ build.nativeBuildInputs
@@ -185,7 +184,7 @@ in
       env = build.env // {
         CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
         RUST_LOG = "${builtins.replaceStrings [ "-" ] [ "_" ] projectName}=debug";
-        RUSTC_WRAPPER = lib.getExe sccache;
+        RUSTC_WRAPPER = lib.getExe pkgs.sccache;
         SCCACHE_BUCKET = "sccache";
         SCCACHE_CLIENT_SIDE = "1";
         SCCACHE_ENDPOINT = "https://s3.scottylabs.org";

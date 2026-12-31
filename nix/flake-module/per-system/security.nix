@@ -40,20 +40,13 @@ in
 
   config.scottylabs.ci.checks = lib.mkMerge [
     {
-      # TODO: deno.lock is unsupported
+      # TODO: https://github.com/google/osv-scalibr/issues/1780
       osv-scanner = ''
         rc=0
         ${lib.getExe pkgs.osv-scanner} scan source . || rc=$?
         [ "$rc" -eq 0 ] || [ "$rc" -eq 128 ]
       '';
-      semgrep =
-        let
-          # TODO: https://github.com/NixOS/nixpkgs/pull/607363
-          package = pkgs.semgrep.overridePythonAttrs (old: {
-            pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "tomli" ];
-          });
-        in
-        "${lib.getExe' package "semgrep"} --config auto --error --exclude .forgejo .";
+      semgrep = "${lib.getExe' pkgs.semgrep "semgrep"} --config auto --error --exclude .forgejo .";
     }
     (lib.mkIf (cfg.vulnix.enable && cfg.vulnix.packages != { }) {
       vulnix = "${lib.getExe pkgs.vulnix} --closure ${
