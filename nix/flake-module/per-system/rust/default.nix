@@ -14,7 +14,7 @@ let
 
   rustBin = kennelInputs.rust-overlay.lib.mkRustBin { } pkgs.buildPackages;
   # changing this rebuilds every Rust dependency in every project
-  nightly = "2026-12-12";
+  nightly = "2026-12-31";
   toolchain = rustBin.nightly.${nightly}.minimal.override {
     extensions = [
       "clippy"
@@ -30,11 +30,12 @@ let
   linkerFlags =
     if hostPlatform.isLinux then "-C link-arg=-fuse-ld=wild" else "-C link-arg=-fuse-ld=lld";
 
-  # cranelift omits fp-armv8 on aarch64, which rustc reports as an ABI mismatch with LLVM-built crates
-  # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/pull/1732
+  # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/pull/1749
   rustFlags =
     linkerFlags
-    + lib.optionalString hostPlatform.isAarch64 " -C unsafe-allow-abi-mismatch=target-feature";
+    + lib.optionalString (
+      hostPlatform.isAarch64 && hostPlatform.isLinux
+    ) " -C unsafe-allow-abi-mismatch=target-feature";
 
   clippyDenyFlags = lib.concatMapStrings (lint: " -D ${lint}") (
     import ../../../lib/build-rust-service/clippy-lints.nix
@@ -182,6 +183,7 @@ in
       ++ cfg.nativeBuildInputs;
 
       env = build.env // {
+        CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE = "3 days";
         CARGO_UNSTABLE_SHARED_OBJECT_STORAGE = "true";
         RUST_LOG = "${builtins.replaceStrings [ "-" ] [ "_" ] projectName}=debug";
         RUSTC_WRAPPER = lib.getExe pkgs.sccache;

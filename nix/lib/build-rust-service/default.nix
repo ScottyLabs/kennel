@@ -94,6 +94,7 @@ package
         // {
           inherit cargoArtifacts;
           cargoClippyExtraArgs = "--all-targets -- --deny warnings";
+          CARGO_BUILD_WARNINGS = "deny";
         }
       );
       test = craneLib.cargoNextest (
