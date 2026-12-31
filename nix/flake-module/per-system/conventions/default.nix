@@ -57,6 +57,7 @@ let
     ./targets.nix
     ./cache.nix
     ./postgres.nix
+    ./oxfmt.nix
     ./oxlint.nix
     ./deno.nix
     ./node.nix

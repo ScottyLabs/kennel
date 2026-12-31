@@ -15,17 +15,8 @@ kennel-config = { version = "0.1.0", path = "../kennel-config" }
 kennel-provision = { version = "0.1.0", path = "../kennel-provision" }
 migration = { version = "0.1.0", path = "../migration" }
 reqwest = { version = "0.13.2", features = ["json"] }
-sea-orm = { version = "2.0.4", features = [
-  "sqlx-sqlite",
-  "runtime-tokio",
-  "with-json",
-  "with-time",
-  "with-uuid",
-] }
-sea-orm-migration = { version = "2.0.4", features = [
-  "runtime-tokio",
-  "sqlx-sqlite",
-] }
+sea-orm = { version = "2.0.4", features = ["sqlx-sqlite", "runtime-tokio", "with-json", "with-time", "with-uuid"] }
+sea-orm-migration = { version = "2.0.4", features = ["runtime-tokio", "sqlx-sqlite"] }
 # TODO: https://github.com/cachix/secretspec/pull/613
 secretspec = { git = "https://github.com/cachix/secretspec", rev = "eb5abfbc26c73c938cf4e6dc4cef694948665eb0", features = [
   "openbao",

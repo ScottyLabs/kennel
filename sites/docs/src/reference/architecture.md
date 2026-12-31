@@ -31,7 +31,7 @@ Nix-store files carry epoch modification times, so a frozen `Last-Modified` stra
 Kennel has the following HTTP endpoints:
 
 | Method | Path | Authentication | Purpose |
-| -- | -- | -- | -- |
+| --- | --- | --- | --- |
 | POST | `/webhook` | HMAC signature | Receives push and pull request events from Forgejo. |
 | POST | `/nixbot` | Bearer token | Receives finished builds from nixbot. |
 | GET | `/metrics` | None | Prometheus metrics for deploy requests, deployments, projects, and deploy failures. |
@@ -41,16 +41,16 @@ Kennel has the following HTTP endpoints:
 
 `kennel_deploy_failures` is the number of deploy requests currently marked failed, with a `stage` label for where the deploy stopped:
 
-| Stage | Failed while |
-| -- | -- |
-| `fetch` | substituting the commit's artifact from the binary cache |
-| `config` | checking the `kennel.json` schema version |
-| `provision` | creating postgres, sqlite, valkey, or garage resources |
-| `secrets` | resolving secrets from OpenBao |
-| `systemd` | starting the service's unit |
-| `healthcheck` | waiting for the service to pass its health check |
-| `routing` | adding Caddy routes |
-| `internal` | updating kennel's database, gc roots, or site links |
+| Stage         | Failed while                                             |
+| ------------- | -------------------------------------------------------- |
+| `fetch`       | substituting the commit's artifact from the binary cache |
+| `config`      | checking the `kennel.json` schema version                |
+| `provision`   | creating postgres, sqlite, valkey, or garage resources   |
+| `secrets`     | resolving secrets from OpenBao                           |
+| `systemd`     | starting the service's unit                              |
+| `healthcheck` | waiting for the service to pass its health check         |
+| `routing`     | adding Caddy routes                                      |
+| `internal`    | updating kennel's database, gc roots, or site links      |
 
 A request stops counting once it is redeployed or its branch is closed. Stages with no failures are exported as `0`.
 

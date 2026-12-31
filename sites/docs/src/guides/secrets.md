@@ -106,12 +106,12 @@ secretspec check -P prod
 
 Kennel authenticates to OpenBao with a service token provided via `VAULT_TOKEN` in its environment file. It resolves secrets for each deployment using the profile matching the branch:
 
-| Branch | Profile |
-| -- | -- |
-| `main` | `prod` |
+| Branch    | Profile   |
+| --------- | --------- |
+| `main`    | `prod`    |
 | `staging` | `staging` |
-| `dev` | `dev` |
-| `pr-*` | `preview` |
+| `dev`     | `dev`     |
+| `pr-*`    | `preview` |
 
 If a required secret cannot be resolved, the deployment fails. Deployed services also receive `PORT`, `COMMIT_HASH`, and `APP_URL` (see [Deploying a Project](./deploying.md#runtime-environment)).
 

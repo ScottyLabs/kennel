@@ -19,6 +19,33 @@ let
     };
     languageGlobs.json = [ "*.jsonc" ];
   };
+
+  oxfmtConfig = (pkgs.formats.json { }).generate "oxfmtrc.json" {
+    # Unwrap paragraphs like comment-wrap does for comments
+    proseWrap = "never";
+    # Defaults are explicit because unset options fall back to .editorconfig
+    endOfLine = "lf";
+    insertFinalNewline = true;
+    printWidth = 120;
+    singleQuote = false;
+    sortImports = true;
+    tabWidth = 4;
+    useTabs = false;
+    overrides = [
+      {
+        files = [
+          "*.json"
+          "*.json5"
+          "*.jsonc"
+          "*.md"
+          "*.toml"
+          "*.yaml"
+          "*.yml"
+        ];
+        options.tabWidth = 2;
+      }
+    ];
+  };
 in
 {
   options.scottylabs.hooksCheck = {
@@ -57,24 +84,24 @@ in
   config = {
     treefmt = {
       projectRootFile = "flake.nix";
-      # the treefmt hook runs inside the hooks check
-      flakeCheck = false;
+      flakeCheck = false; # already covered by the hooks check
       programs = {
         nixfmt.enable = true;
-        mdformat = {
+        oxfmt = {
           enable = true;
-          plugins = ps: [ ps.mdformat-gfm ];
-          settings.wrap = "no";
-        };
-        taplo.enable = true;
-        yamlfmt = {
-          enable = true;
-          settings.formatter.retain_line_breaks_single = true;
+          package =
+            kennelInputs.nixpkgs-oxfmt.legacyPackages.${pkgs.stdenv.hostPlatform.system}.oxfmt-minimal;
+          # oxfmt supports a wider set than what treefmt assigns it by default.
+          # Just give it everything and let it skip what it doesn't support.
+          includes = [ "*" ];
         };
       };
 
-      # prevent mdformat-gfm from padding tables
-      settings.formatter.mdformat.options = [ "--compact-tables" ];
+      settings.formatter.oxfmt.options = [
+        "--no-error-on-unmatched-pattern"
+        "-c"
+        "${oxfmtConfig}"
+      ];
 
       settings.formatter.comment-wrap = {
         command = lib.getExe pkgs.python3;

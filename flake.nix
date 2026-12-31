@@ -12,6 +12,8 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     # TODO: https://github.com/NixOS/nixpkgs/pull/589760
     nixpkgs-tsrs.url = "github:ap-1/nixpkgs/747a6dcc15894517e3037e4a1f6f6e3457fa1712";
+    # TODO: https://github.com/NixOS/nixpkgs/pull/605880
+    nixpkgs-oxfmt.url = "github:ap-1/nixpkgs/9742a67c609b47c750c22e589aa444a5e6220eb9";
 
     mobile-apps = {
       url = "github:ap-1/mobile-apps.nix";
@@ -150,12 +152,6 @@
               };
             };
           };
-
-          # mdformat escapes the < in snippet markers
-          treefmt.programs.mdformat.excludes = [
-            "sites/docs/src/reference/flake-options.md"
-            "sites/docs/src/reference/nixos-module.md"
-          ];
 
           packages = {
             inherit kennel;

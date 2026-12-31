@@ -29,20 +29,11 @@ in
       '';
 
       shell = {
-        # oxlint prefers node_modules/.bin/tsgolint over PATH
         env.OXLINT_TSGOLINT_PATH = tsrsLint;
 
-        # the path a project's .oxlintrc.json extends
+        # Create a stable path for .oxlintrc.json to extend
         files.".scottylabs/oxlint" = oxlint.bundle;
       };
-    };
-
-    treefmt.programs.oxfmt = {
-      enable = true;
-      excludes = [
-        "*.md"
-        "*pnpm-lock.yaml"
-      ];
     };
 
     pre-commit.settings.hooks = {
