@@ -141,10 +141,7 @@ in
     cranelift.excludePackages = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        "aws-lc-sys"
-        "aws-lc-rs"
-        "rustls"
-        "zmij"
+        # TODO: https://github.com/rust-lang/rustc_codegen_cranelift/pull/1747
         "secretspec"
         "linkme"
       ];
@@ -154,7 +151,7 @@ in
     toolchain = lib.mkOption {
       type = lib.types.package;
       default = toolchain;
-      defaultText = lib.literalMD "nightly-${nightly} with every component the shell needs";
+      defaultText = lib.literalMD "nightly-${nightly} with cranelift and developer tools";
       readOnly = true;
       description = "The Rust toolchain for the dev shell and `buildRustService`";
     };
@@ -172,7 +169,7 @@ in
         type = lib.types.lines;
         default = "";
         internal = true;
-        description = "Shell run before `buildRustService`'s `test` check and `mutants` build, to start the services their tests use.";
+        description = "Shell run before `buildRustService`'s `test` check and `mutants` build, e.g. to start Postgres.";
       };
 
       nativeBuildInputs = lib.mkOption {
